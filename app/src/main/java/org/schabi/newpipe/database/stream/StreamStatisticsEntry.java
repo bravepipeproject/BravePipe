@@ -2,14 +2,15 @@ package org.schabi.newpipe.database.stream;
 
 import android.arch.persistence.room.ColumnInfo;
 
+import org.schabi.newpipe.database.LocalItem;
 import org.schabi.newpipe.database.history.model.StreamHistoryEntity;
 import org.schabi.newpipe.database.stream.model.StreamEntity;
+import org.schabi.newpipe.extractor.stream.StreamInfoItem;
 import org.schabi.newpipe.extractor.stream.StreamType;
-import org.schabi.newpipe.info_list.stored.StreamStatisticsInfoItem;
 
 import java.util.Date;
 
-public class StreamStatisticsEntry {
+public class StreamStatisticsEntry implements LocalItem {
     final public static String STREAM_LATEST_DATE = "latestAccess";
     final public static String STREAM_WATCH_COUNT = "watchCount";
 
@@ -53,14 +54,16 @@ public class StreamStatisticsEntry {
         this.watchCount = watchCount;
     }
 
-    public StreamStatisticsInfoItem toStreamStatisticsInfoItem() {
-        StreamStatisticsInfoItem item =
-                new StreamStatisticsInfoItem(uid, serviceId, url, title, streamType);
+    public StreamInfoItem toStreamInfoItem() {
+        StreamInfoItem item = new StreamInfoItem(serviceId, url, title, streamType);
         item.setDuration(duration);
         item.setUploaderName(uploader);
         item.setThumbnailUrl(thumbnailUrl);
-        item.setLatestAccessDate(latestAccessDate);
-        item.setWatchCount(watchCount);
         return item;
+    }
+
+    @Override
+    public LocalItemType getLocalItemType() {
+        return LocalItemType.STATISTIC_STREAM_ITEM;
     }
 }
