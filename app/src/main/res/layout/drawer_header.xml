@@ -54,14 +54,16 @@ android:focusable="true">
 
     <ImageView
         android:id="@+id/drawer_arrow"
-        android:layout_width="10dp"
-        android:layout_height="15dp"
+        android:layout_width="30dp"
+        android:layout_height="35dp"
         android:layout_alignParentBottom="true"
         android:layout_alignParentEnd="true"
         android:layout_alignParentRight="true"
         android:layout_gravity="bottom"
-        android:layout_marginBottom="20dp"
-        android:layout_marginRight="20dp"
-        android:src="@drawable/ic_arrow_down_white" />
+        android:layout_marginBottom="0dp"
+        android:paddingBottom="20dp"
+        android:paddingRight="20dp"
+        android:src="@drawable/ic_arrow_down_white"
+        android:paddingEnd="20dp" />
 
 </RelativeLayout>
