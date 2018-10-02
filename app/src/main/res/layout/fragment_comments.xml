@@ -25,7 +25,7 @@
         android:id="@+id/empty_state_view"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_centerInParent="true"
+        android:layout_centerHorizontal="true"
         android:orientation="vertical"
         android:paddingTop="90dp"
         android:visibility="gone"

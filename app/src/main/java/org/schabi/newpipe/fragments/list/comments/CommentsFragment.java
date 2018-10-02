@@ -71,7 +71,6 @@ import static org.schabi.newpipe.util.AnimationUtils.animateView;
 public class CommentsFragment extends BaseListInfoFragment<CommentsInfo> {
 
     private CompositeDisposable disposables = new CompositeDisposable();
-    private boolean initialLoad = true;
     /*//////////////////////////////////////////////////////////////////////////
     // Views
     //////////////////////////////////////////////////////////////////////////*/
@@ -94,11 +93,6 @@ public class CommentsFragment extends BaseListInfoFragment<CommentsInfo> {
     public void setUserVisibleHint(boolean isVisibleToUser) {
         super.setUserVisibleHint(isVisibleToUser);
         mIsVisibleToUser = isVisibleToUser;
-        if(activity != null
-                && useAsFrontPage
-                && isVisibleToUser) {
-            setTitle(currentInfo != null ? currentInfo.getName() : name);
-        }
     }
 
     @Override
@@ -116,15 +110,6 @@ public class CommentsFragment extends BaseListInfoFragment<CommentsInfo> {
         super.onDestroy();
         if (disposables != null) disposables.clear();
     }
-
-    /*//////////////////////////////////////////////////////////////////////////
-    // Init
-    //////////////////////////////////////////////////////////////////////////*/
-
-
-    /*//////////////////////////////////////////////////////////////////////////
-    // Menu
-    //////////////////////////////////////////////////////////////////////////*/
 
 
     /*//////////////////////////////////////////////////////////////////////////
@@ -153,10 +138,6 @@ public class CommentsFragment extends BaseListInfoFragment<CommentsInfo> {
     @Override
     public void handleResult(@NonNull CommentsInfo result) {
         super.handleResult(result);
-        if(initialLoad){
-            itemsList.smoothScrollToPosition(VideoDetailFragment.INITIAL_COMMENTS);
-            initialLoad = false;
-        }
 
         if (!result.getErrors().isEmpty()) {
             showSnackBarError(result.getErrors(), UserAction.REQUESTED_COMMENTS, NewPipe.getNameOfService(result.getServiceId()), result.getUrl(), 0);
@@ -186,12 +167,7 @@ public class CommentsFragment extends BaseListInfoFragment<CommentsInfo> {
     protected boolean onError(Throwable exception) {
         if (super.onError(exception)) return true;
 
-        int errorId = exception instanceof ExtractionException ? R.string.parsing_error : R.string.general_error;
-        onUnrecoverableError(exception,
-                UserAction.REQUESTED_COMMENTS,
-                NewPipe.getNameOfService(serviceId),
-                url,
-                errorId);
+        showSnackBarError(exception, UserAction.REQUESTED_COMMENTS, NewPipe.getNameOfService(serviceId), url, R.string.error_unable_to_load_comments);
         return true;
     }
 
@@ -201,6 +177,11 @@ public class CommentsFragment extends BaseListInfoFragment<CommentsInfo> {
 
     @Override
     public void setTitle(String title) {
-        super.setTitle(title);
+        return;
+    }
+
+    @Override
+    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+        return;
     }
 }
