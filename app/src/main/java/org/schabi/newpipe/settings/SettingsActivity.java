@@ -318,6 +318,7 @@ public class SettingsActivity extends AppCompatActivity implements
                         FragmentManager.POP_BACK_STACK_INCLUSIVE);
 
             KeyboardUtil.hideKeyboard(this, searchEditText);
+            searchEditText.clearFocus();
         }
 
         resetSearchText();

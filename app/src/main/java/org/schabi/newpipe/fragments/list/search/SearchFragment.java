@@ -706,8 +706,8 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         if (DEBUG) {
             Log.d(TAG, "hideKeyboardSearch() called");
         }
-
         KeyboardUtil.hideKeyboard(activity, searchEditText);
+        searchEditText.clearFocus();
     }
 
     private void showDeleteSuggestionDialog(final SuggestionItem item) {
