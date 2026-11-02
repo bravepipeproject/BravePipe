@@ -866,5 +866,4 @@
     </plurals>
     <string name="import_subscriptions_summary">Importeer abonnementen vanuit een eerder geëxporteerd .json-bestand</string>
     <string name="export_subscriptions_summary">Exporteer uw abonnementen naar een .json-bestand</string>
-    <string name="kao_dialog_warning">In augustus 2025 kondigde Google aan dat vanaf september 2026 voor het installeren van apps op gecertificeerde Android-apparaten, inclusief apps die buiten de Play Store zijn geïnstalleerd, een ontwikkelaars­verificatie vereist is. Omdat de ontwikkelaars van NewPipe het niet eens zijn met deze vereiste, zal NewPipe na die datum niet meer werken op gecertificeerde Android-apparaten.</string>
 </resources>
