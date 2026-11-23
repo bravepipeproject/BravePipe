@@ -10,20 +10,19 @@ import android.app.Activity
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import org.schabi.newpipe.util.NavigationHelper
+import kotlin.system.exitProcess
 
 class ExitActivity : Activity() {
     @SuppressLint("NewApi")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             finishAndRemoveTask()
         } else {
             finish()
         }
 
-        NavigationHelper.restartApp(this)
+        exitProcess(0)
     }
 
     companion object {
