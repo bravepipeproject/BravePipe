@@ -116,10 +116,7 @@ configure<ApplicationExtension> {
         create("sponsorblock") { // only for strings of sponsorblock stuff
             dimension = "default"
             android.sourceSets.getByName("sponsorblock") {
-                res.srcDirs(listOf(
-                    "src/sponsorblock/res",
-                    android.sourceSets.getByName("sponsorblock").res.srcDirs
-                ))
+                res.srcDirs(listOf("src/sponsorblock/res"))
             }
         }
 
@@ -133,7 +130,7 @@ configure<ApplicationExtension> {
             android.sourceSets.getByName("brave") {
                 res.srcDirs(listOf(
                     "src/brave/res",
-                    android.sourceSets.getByName("sponsorblock").res.srcDirs
+                    "src/sponsorblock/res"
                 ))
             }
         }
@@ -147,7 +144,8 @@ configure<ApplicationExtension> {
 
             android.sourceSets.getByName("braveConscrypt") {
                 res.srcDirs(listOf(
-                    android.sourceSets.getByName("brave").res.srcDirs
+                    "src/brave/res",
+                    "src/sponsorblock/res"
                 ))
             }
 
@@ -167,7 +165,8 @@ configure<ApplicationExtension> {
             android.sourceSets.getByName("braveLegacy") {
                 res.srcDirs(listOf(
                     "src/braveLegacy/res",
-                    android.sourceSets.getByName("braveConscrypt").res.srcDirs
+                    "src/brave/res",
+                    "src/sponsorblock/res"
                 ))
             }
 
@@ -246,7 +245,7 @@ tasks.register<Checkstyle>("runCheckstyle") {
     exclude("**/R.java")
     exclude("**/BuildConfig.java")
     exclude("main/java/us/shandian/giga/**")
-    exclude("braveLegacy/java/us/shandian/giga/**")
+    exclude("braveLegacy/**")
 
     classpath = configurations.getByName("checkstyle")
 
