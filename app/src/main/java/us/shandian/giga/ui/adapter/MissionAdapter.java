@@ -375,7 +375,10 @@ public class MissionAdapter extends BraveMissionAdapter implements Handler.Callb
         Intent viewIntent = new Intent(Intent.ACTION_VIEW);
         viewIntent.setDataAndType(resolveShareableUri(mission), mimeType);
         viewIntent.addFlags(FLAG_GRANT_READ_URI_PERMISSION);
-        viewIntent.addFlags(FLAG_GRANT_PREFIX_URI_PERMISSION);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            viewIntent.addFlags(FLAG_GRANT_PREFIX_URI_PERMISSION);
+        }
 
         Intent chooserIntent = createChooser(viewIntent, null);
         chooserIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | FLAG_GRANT_READ_URI_PERMISSION);

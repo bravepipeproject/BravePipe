@@ -20,7 +20,7 @@ interface BasicDAO<Entity> {
     fun insert(entity: Entity): Long
 
     @Insert
-    fun insertAll(entities: Collection<Entity>): List<Long>
+    fun insertAll(entities: Collection<out Entity>): List<Long>
 
     /* Searches */
     fun getAll(): Flowable<List<Entity>>
@@ -38,5 +38,5 @@ interface BasicDAO<Entity> {
     fun update(entity: Entity): Int
 
     @Update
-    fun update(entities: Collection<Entity>)
+    fun update(entities: Collection<out Entity>)
 }

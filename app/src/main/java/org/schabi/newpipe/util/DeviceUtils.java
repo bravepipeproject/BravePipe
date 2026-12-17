@@ -146,7 +146,7 @@ public final class DeviceUtils {
         boolean isTv = ContextCompat.getSystemService(context, UiModeManager.class)
                 .getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION
                 || isFireTv()
-                || pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK);
+                || pm.hasSystemFeature(PackageManager.FEATURE_TELEVISION);
 
         // from https://stackoverflow.com/a/58932366
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -156,6 +156,10 @@ public final class DeviceUtils {
                     && !pm.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)
                     && pm.hasSystemFeature(PackageManager.FEATURE_USB_HOST)
                     && pm.hasSystemFeature(PackageManager.FEATURE_ETHERNET));
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            isTv = isTv || pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK);
         }
 
         DeviceUtils.isTV = isTv;
@@ -175,11 +179,13 @@ public final class DeviceUtils {
         final InputManager im = (InputManager) context.getSystemService(INPUT_SERVICE);
         for (final int id : im.getInputDeviceIds()) {
             final InputDevice inputDevice = im.getInputDevice(id);
-            if (inputDevice.supportsSource(InputDevice.SOURCE_BLUETOOTH_STYLUS)
-                    || inputDevice.supportsSource(InputDevice.SOURCE_MOUSE)
-                    || inputDevice.supportsSource(InputDevice.SOURCE_STYLUS)
-                    || inputDevice.supportsSource(InputDevice.SOURCE_TOUCHPAD)
-                    || inputDevice.supportsSource(InputDevice.SOURCE_TRACKBALL)) {
+
+            if (BraveDeviceUtilsKt.supportsSource(inputDevice, InputDevice.SOURCE_BLUETOOTH_STYLUS)
+                    || BraveDeviceUtilsKt.supportsSource(inputDevice, InputDevice.SOURCE_MOUSE)
+                    || BraveDeviceUtilsKt.supportsSource(inputDevice, InputDevice.SOURCE_STYLUS)
+                    || BraveDeviceUtilsKt.supportsSource(inputDevice, InputDevice.SOURCE_TOUCHPAD)
+                    || BraveDeviceUtilsKt.supportsSource(inputDevice,
+                    InputDevice.SOURCE_TRACKBALL)) {
                 return true;
             }
         }
@@ -320,11 +326,12 @@ public final class DeviceUtils {
      * <a href="https://github.com/TeamNewPipe/NewPipe/issues/9023">#9023</a> for more info.</p>
      * @Note Update {@link #MEDIA_TUNNELING_DEVICE_BLACKLIST_VERSION}
      * when adding a new device to the method.
-     * @return {@code false} if affected device; {@code true} otherwise
+     * @return {@code false} if Kitkat (does not support tunneling) or affected device
      */
     public static boolean shouldSupportMediaTunneling() {
         // Maintainers note: update MEDIA_TUNNELING_DEVICES_UPDATE_APP_VERSION_CODE
-        return !HI3798MV200
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
+                && !HI3798MV200
                 && !CVT_MT5886_EU_1G
                 && !REALTEKATV
                 && !QM16XE_U

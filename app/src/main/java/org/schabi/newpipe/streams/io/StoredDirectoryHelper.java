@@ -9,10 +9,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Build;
 import android.os.ParcelFileDescriptor;
 import android.provider.DocumentsContract;
-import android.system.Os;
-import android.system.StructStatVfs;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -34,7 +33,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public class StoredDirectoryHelper {
+public class StoredDirectoryHelper extends BraveStoredDirectoryHelper {
     private static final String TAG = StoredDirectoryHelper.class.getSimpleName();
     public static final int PERMISSION_FLAGS = Intent.FLAG_GRANT_READ_URI_PERMISSION
             | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
@@ -67,6 +66,10 @@ public class StoredDirectoryHelper {
             throw new IOException(e);
         }
 
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
+            throw new IOException("Storage Access Framework with Directory API is not available");
+        }
+
         this.docTree = DocumentFile.fromTreeUri(context, path);
 
         if (this.docTree == null) {
@@ -83,7 +86,7 @@ public class StoredDirectoryHelper {
         final String[] filename = splitFilename(name);
         final String lcFileName = filename[0].toLowerCase();
 
-        if (docTree == null) {
+        if (docTree == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
             try (Stream<Path> stream = Files.list(ioTree)) {
                 matches.addAll(stream.map(path -> path.getFileName().toString().toLowerCase())
                         .filter(fileName -> fileName.startsWith(lcFileName))
@@ -187,12 +190,12 @@ public class StoredDirectoryHelper {
      */
     public long getFreeStorageSpace() {
         try {
-            final StructStatVfs stat;
+            final BraveStructStatVfs stat;
 
             if (ioTree != null) {
                 // non-SAF file, use statvfs with the path directly (also, `context` would be null
                 // for non-SAF files, so we wouldn't be able to call `getContentResolver` anyway)
-                stat = Os.statvfs(ioTree.toString());
+                stat = statvfs(ioTree.toString());
 
             } else {
                 // SAF file, we can't get a path directly, so obtain a file descriptor first
@@ -203,7 +206,7 @@ public class StoredDirectoryHelper {
                         return Long.MAX_VALUE;
                     }
                     final FileDescriptor fileDescriptor = parcelFileDescriptor.getFileDescriptor();
-                    stat = Os.fstatvfs(fileDescriptor);
+                    stat = fstatvfs(fileDescriptor);
                 }
             }
 
@@ -342,7 +345,7 @@ public class StoredDirectoryHelper {
      */
     static DocumentFile findFileSAFHelper(@Nullable final Context context, final DocumentFile tree,
                                           final String filename) {
-        if (context == null) {
+        if (context == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
             return tree.findFile(filename); // warning: this is very slow
         }
 

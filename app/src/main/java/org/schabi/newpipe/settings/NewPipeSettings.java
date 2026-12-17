@@ -106,7 +106,7 @@ public final class NewPipeSettings {
     public static boolean useStorageAccessFramework(final Context context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             return true;
-        } else if (DeviceUtils.isFireTv()) {
+        } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP || DeviceUtils.isFireTv()) {
             // There's a FireOS bug which prevents SAF open/close dialogs from being confirmed with
             // a remote (see #6455).
             return false;
