@@ -16,13 +16,15 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import net.newpipe.app.model.AboutLibraries
 import net.newpipe.app.model.Library
+import net.newpipe.app.platform.BraveAboutActions
 import net.newpipe.app.platform.ResourceHandler
 import org.koin.core.annotation.KoinViewModel
 
 @KoinViewModel
 class AboutViewModel(
     private val json: Json,
-    private val resourceHandler: ResourceHandler
+    private val resourceHandler: ResourceHandler,
+    private val braveAboutActions: BraveAboutActions
 ) : ViewModel() {
 
     private val _libraries = MutableStateFlow<List<Library>>(emptyList())
@@ -39,7 +41,7 @@ class AboutViewModel(
             val aboutLibraries = json.decodeFromString<AboutLibraries>(
                 resourceHandler.readResourceToString(PATH_BOM)
             )
-            _libraries.value = aboutLibraries.libraries
+            _libraries.value = aboutLibraries.libraries + braveAboutActions.braveExtraLibraries
         } catch (exception: Exception) {
             Logger.e(messageString = "Failed to parse BOM", throwable = exception)
         }

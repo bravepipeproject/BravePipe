@@ -65,9 +65,7 @@ import org.koin.compose.koinInject
 
 @Composable
 fun AboutPage(shareHandler: ShareHandler = koinInject()) {
-    AboutPageContent(
-        onOpenUrl = { url -> shareHandler.openUrlInBrowser(url) }
-    )
+    BraveAboutPage(braveShareHandler = shareHandler)
 }
 
 @Composable
