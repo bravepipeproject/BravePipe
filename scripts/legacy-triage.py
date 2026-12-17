@@ -15,6 +15,7 @@
 # Usage:
 #   ./scripts/legacy-triage.py [--base REF] [--target REF] [--report FILE]
 #   ./scripts/legacy-triage.py --record COMMIT DECISION REASON
+#   ./scripts/brave-legacy-apply.py
 #
 # Exit code is 0 on success.
 
@@ -36,6 +37,21 @@ LEGACY_RES_PREFIX = "app/src/braveLegacy/res/"
 MAIN_RES_PREFIX = "app/src/main/res/"
 MANIFEST_HEADER = "kind\tfqn_or_resource\tlegacy_path\tbase_main_path\tstatus\tcurrent_target_path\n"
 LEDGER_HEADER = "commit\tdecision\treason\n"
+CURRENT_REF = "HEAD"
+
+TRANSLATION_STRINGS_PATH_RE = re.compile(r"/res/values-[^/]+/strings\.xml$")
+TRANSLATION_RESOURCE_TAGS = r"string|plurals|string-array|integer-array|array"
+TRANSLATION_RESOURCE_BLOCK_RE = re.compile(
+    rf'<(?P<tag>{TRANSLATION_RESOURCE_TAGS})\b[^>]*\bname="(?P<name>[^"]+)"[^>]*'
+    rf'(?:/>|>.*?</(?P=tag)\s*>)',
+    re.S,
+)
+CODE_RESOURCE_REF_RE = re.compile(r"\bR\.(?:string|plurals|array)\.([A-Za-z0-9_]+)")
+XML_RESOURCE_REF_RE = re.compile(r"@(?:string|plurals|array)/([A-Za-z0-9_]+)")
+GIT_CODE_RESOURCE_REF_ERE = r"R\.(string|plurals|array)\.[A-Za-z0-9_]+"
+GIT_XML_RESOURCE_REF_ERE = r"@(string|plurals|array)/[A-Za-z0-9_]+"
+TRANSLATION_REF_EXCLUDE_PATHSPEC = ":(exclude)app/src/*/res/values-*/strings.xml"
+MAX_KEYS_IN_REASON = 8
 
 # Buckets
 APPLY = "APPLY"
@@ -260,6 +276,7 @@ class Triage:
         self.manifest_path = manifest_path
         self._target_source_cache: dict[str, str] = {}
         self._target_fqn_cache: dict[str, list[str]] | None = None
+        self._referenced_resource_keys: set[str] | None = None
         self.entries: list[ManifestEntry] = []
         self.by_key: dict[str, ManifestEntry] = {}
         self.by_main_path: dict[str, ManifestEntry] = {}
@@ -282,11 +299,17 @@ class Triage:
             rel = path[len(LEGACY_RES_PREFIX):]
             entries.append(ManifestEntry("resource", f"resource:{rel}", path, MAIN_RES_PREFIX + rel))
 
-        # De-duplicate by key, keeping first legacy path.
+        # De-duplicate by key, keeping first legacy path. Overrides moved back
+        # into main flavor sources are no longer flavor overrides, so only keep
+        # entries whose legacy path still exists on the current branch.
         dedup: dict[tuple[str, str], ManifestEntry] = {}
         for entry in entries:
             dedup.setdefault((entry.kind, entry.key), entry)
-        self.entries = sorted(dedup.values(), key=lambda e: (e.kind, e.key))
+        self.entries = [
+            entry
+            for entry in sorted(dedup.values(), key=lambda e: (e.kind, e.key))
+            if path_exists(CURRENT_REF, entry.legacy_path)
+        ]
         self.by_key = {e.key: e for e in self.entries}
         self.by_legacy_path = {e.legacy_path: e for e in self.entries}
         for entry in self.entries:
@@ -348,6 +371,25 @@ class Triage:
             return "renamed" if target != entry.base_main_path else "tracked"
         entry.target_path = None
         return "orphaned"
+
+    def referenced_resource_keys(self) -> set[str]:
+        """Resource keys mentioned by current legacy code or non-translation XML."""
+        if self._referenced_resource_keys is not None:
+            return self._referenced_resource_keys
+        keys: set[str] = set()
+        code_out = run_git(
+            "grep", "-h", "-o", "-E", GIT_CODE_RESOURCE_REF_ERE, CURRENT_REF, "--", "app/src",
+            check=False,
+        )
+        keys.update(CODE_RESOURCE_REF_RE.findall(code_out))
+        xml_out = run_git(
+            "grep", "-h", "-o", "-E", GIT_XML_RESOURCE_REF_ERE, CURRENT_REF, "--", "app/src",
+            TRANSLATION_REF_EXCLUDE_PATHSPEC,
+            check=False,
+        )
+        keys.update(XML_RESOURCE_REF_RE.findall(xml_out))
+        self._referenced_resource_keys = keys
+        return keys
 
     def _find_in_target(self, fqn: str) -> str | None:
         name = simple_name(fqn)
@@ -487,6 +529,82 @@ def is_build_or_meta_path(path: str) -> bool:
 
 def is_resource_path(path: str) -> bool:
     return "/res/" in path or path.startswith(MAIN_RES_PREFIX) or path.startswith(LEGACY_RES_PREFIX)
+
+
+def is_translation_strings_path(path: str) -> bool:
+    return bool(TRANSLATION_STRINGS_PATH_RE.search(path))
+
+
+def parse_translation_resource_blocks(text: str) -> dict[str, str]:
+    blocks: dict[str, str] = {}
+    for match in TRANSLATION_RESOURCE_BLOCK_RE.finditer(text):
+        key = f"{match.group('tag')}/{match.group('name')}"
+        blocks[key] = match.group(0).strip()
+    return blocks
+
+
+def changed_translation_keys(commit: str, old_path: str, new_path: str) -> set[str]:
+    parent = run_git("rev-parse", f"{commit}^", check=False).strip()
+    before_text = ""
+    after_text = ""
+    if parent:
+        try:
+            before_text = read_blob(parent, old_path)
+        except RuntimeError:
+            before_text = ""
+    try:
+        after_text = read_blob(commit, new_path)
+    except RuntimeError:
+        after_text = ""
+    before = parse_translation_resource_blocks(before_text)
+    after = parse_translation_resource_blocks(after_text)
+    changed: set[str] = set()
+    for key in set(before) | set(after):
+        if before.get(key) != after.get(key):
+            changed.add(key.split("/", 1)[1])
+    return changed
+
+
+def format_resource_keys(keys: set[str]) -> str:
+    ordered = sorted(keys)
+    shown = ordered[:MAX_KEYS_IN_REASON]
+    suffix = f", ... (+{len(ordered) - len(shown)} more)" if len(ordered) > len(shown) else ""
+    return ", ".join(shown) + suffix
+
+
+def classify_translation_update(
+    triage: Triage,
+    commit: str,
+    status: str,
+    old_path: str,
+    new_path: str,
+) -> FileDecision | None:
+    path = old_path if status.startswith("D") else new_path
+    if not is_translation_strings_path(path):
+        return None
+    decision = FileDecision(status=status, old_path=old_path, new_path=new_path)
+    changed = changed_translation_keys(commit, old_path, new_path)
+    if not changed:
+        return None
+    referenced_in_legacy = triage.referenced_resource_keys()
+    referenced = {key for key in changed if key in referenced_in_legacy}
+    unreferenced = changed - referenced
+    if not referenced:
+        decision.bucket = SKIP
+        decision.reason = (
+            "translation update; changed keys not referenced in legacy code: "
+            f"{format_resource_keys(unreferenced)}"
+        )
+        return decision
+    if unreferenced:
+        decision.bucket = REVIEW
+        decision.reason = (
+            "translation update; referenced keys in legacy code: "
+            f"{format_resource_keys(referenced)}; unreferenced keys: "
+            f"{format_resource_keys(unreferenced)}"
+        )
+        return decision
+    return None
 
 
 def is_app_main_code_path(path: str) -> bool:
@@ -655,6 +773,14 @@ def classify_file(
         decision.bucket = SKIP
         decision.reason = "path matches Compose/Room3/Navigation3/legacy-excluded path"
         return decision
+
+    translation_decision = classify_translation_update(
+        triage, commit, status, old_path, new_path
+    )
+    if translation_decision is not None:
+        translation_decision.legacy = legacy
+        translation_decision.is_kmp = decision.is_kmp
+        return translation_decision
 
     if legacy is not None:
         legacy_note = f"tracked legacy override: {legacy.legacy_path} ({legacy.status})"
@@ -977,9 +1103,10 @@ def write_report(
         "All shared/KMP module changes are treated as unsafe for the SDK 19 legacy branch.\n\n"
     )
     lines.append(
-        "Commands are suggestions only. Mixed commits (`MIXED`) list per-file checkout commands "
-        "for `APPLY` files; legacy override files must be ported to `app/src/braveLegacy/...` "
-        "manually.\n\n"
+        "Prefer `./scripts/brave-legacy-apply.py` to choose commits from this report and apply "
+        "them with the shared triage rules. The commands below are manual fallback suggestions "
+        "only. Legacy flavor resource overrides still present under `app/src/braveLegacy/res/` "
+        "must be ported manually when needed.\n\n"
     )
 
     lines.append("## Commit digest\n\n")
@@ -1019,13 +1146,19 @@ def write_report(
                 for f in commit.files:
                     if f.bucket != APPLY:
                         continue
+                    if f.old_path != f.new_path:
+                        paths = f"{f.old_path} {f.new_path}"
+                    else:
+                        paths = f.new_path
+                    lines.append(
+                        f"git diff {commit.commit}^ {commit.commit} -- {paths} | "
+                        "git apply --3way\n"
+                    )
                     if f.legacy is not None:
                         lines.append(
-                            f"# manual port to {f.legacy.legacy_path}: git checkout "
-                            f"{commit.commit} -- {f.new_path}\n"
+                            f"# resource override present at {f.legacy.legacy_path}; "
+                            "port manually if needed\n"
                         )
-                    else:
-                        lines.append(f"git checkout {commit.commit} -- {f.new_path}\n")
             lines.append("```\n\n")
         lines.append("</details>\n\n")
 
