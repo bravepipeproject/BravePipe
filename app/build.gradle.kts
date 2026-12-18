@@ -22,6 +22,10 @@ plugins {
 val gitWorkingBranch = providers.exec {
     commandLine("git", "rev-parse", "--abbrev-ref", "HEAD")
 }.standardOutput.asText.map { it.trim() }
+
+val braveVersionCodeOverride = providers.gradleProperty("braveVersionCodeOverride")
+    .orNull?.toInt()
+val braveVersionNameOverride = providers.gradleProperty("braveVersionNameOverride").orNull
 val defaultBranches = listOf("master", "dev")
 val workingBranch = gitWorkingBranch.getOrElse("")
 val normalizedWorkingBranch = workingBranch
@@ -124,8 +128,10 @@ configure<ApplicationExtension> {
             dimension = "default"
             applicationId = "com.github.bravenewpipe"
             resValue("string", "app_name", "BravePipe")
-            versionCode = defaultConfig.versionCode!! + braveVersionCode
-            versionName = "${defaultConfig.versionName}-$braveVersionName"
+            versionCode = braveVersionCodeOverride
+                ?: defaultConfig.versionCode!! + braveVersionCode
+            versionName = braveVersionNameOverride
+                ?: "${defaultConfig.versionName}-$braveVersionName"
 
             android.sourceSets.getByName("brave") {
                 res.srcDirs(listOf(
@@ -139,8 +145,10 @@ configure<ApplicationExtension> {
             dimension = "default"
             applicationId = "com.github.bravenewpipe"
             resValue("string", "app_name", "BravePipe")
-            versionCode = defaultConfig.versionCode!! + braveVersionCode
-            versionName = "${defaultConfig.versionName}-$braveVersionName"
+            versionCode = braveVersionCodeOverride
+                ?: defaultConfig.versionCode!! + braveVersionCode
+            versionName = braveVersionNameOverride
+                ?: "${defaultConfig.versionName}-$braveVersionName"
 
             android.sourceSets.getByName("braveConscrypt") {
                 res.srcDirs(listOf(
@@ -159,8 +167,10 @@ configure<ApplicationExtension> {
             dimension = "default"
             applicationId = "com.github.bravenewpipe.kitkat"
             resValue("string", "app_name", "BravePipe Kitkat")
-            versionCode = defaultConfig.versionCode!! + braveVersionCode
-            versionName = "${defaultConfig.versionName}-$braveVersionName"
+            versionCode = braveVersionCodeOverride
+                ?: defaultConfig.versionCode!! + braveVersionCode
+            versionName = braveVersionNameOverride
+                ?: "${defaultConfig.versionName}-$braveVersionName"
 
             android.sourceSets.getByName("braveLegacy") {
                 res.srcDirs(listOf(

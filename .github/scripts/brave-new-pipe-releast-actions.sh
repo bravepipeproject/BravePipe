@@ -17,6 +17,7 @@ fi
 TAG=$1
 APK_FILE=$2
 CHANGE_LOG_FILE=$3 # optional
+LEGACY_VERSION_NAME="${4:-${TAG##*-}-legacy}" # optional
 
 BNP_R_MGR_REPO="bnp-r-mgr"
 
@@ -88,12 +89,28 @@ create_tagged_release() {
 
 addAlternative() {
         local L_ALTERNATIVE_FLAVOR="$1"
-        local L_URL_ALTERNATIVE_LEGACY="$2"
-        if [ "a${L_URL_ALTERNATIVE_LEGACY}b" != "ab" ] ; then
-            jq '.flavors.github.stable.alternative_apks += [{
-	            "alternative": "'${L_ALTERNATIVE_FLAVOR}'",
-	            "url": "'${L_URL_ALTERNATIVE_LEGACY}'"
+        local L_URL_ALTERNATIVE="$2"
+        local L_VERSION_ALTERNATIVE="$3"
+        if [ "a${L_URL_ALTERNATIVE}b" != "ab" ] ; then
+            if [ "a${L_VERSION_ALTERNATIVE}b" != "ab" ] ; then
+                jq \
+                    --arg flavor "${L_ALTERNATIVE_FLAVOR}" \
+                    --arg url "${L_URL_ALTERNATIVE}" \
+                    --arg version "${L_VERSION_ALTERNATIVE}" \
+                    '.flavors.github.stable.alternative_apks += [{
+                        "alternative": $flavor,
+                        "url": $url,
+                        "version": $version
                     }]'
+            else
+                jq \
+                    --arg flavor "${L_ALTERNATIVE_FLAVOR}" \
+                    --arg url "${L_URL_ALTERNATIVE}" \
+                    '.flavors.github.stable.alternative_apks += [{
+                        "alternative": $flavor,
+                        "url": $url
+                    }]'
+            fi
         else
             jq
         fi
@@ -117,8 +134,8 @@ updateJsonFile() {
         | jq '.flavors.github.stable.version = "'${VERSION_NAME}'"' \
         | jq '.flavors.github.stable.apk = "'${L_URL_STABLE}'"' \
         | jq '.flavors.github.stable.alternative_apks = []' \
-        | addAlternative "braveConscrypt" "${L_URL_ALTERNATIVE}" \
-        | addAlternative "braveLegacy" "${L_URL_ALTERNATIVE_LEGACY}" \
+        | addAlternative "braveConscrypt" "${L_URL_ALTERNATIVE}" "" \
+        | addAlternative "braveLegacy" "${L_URL_ALTERNATIVE_LEGACY}" "${LEGACY_VERSION_NAME}" \
         | addChangelog
 }
 
@@ -149,7 +166,7 @@ URL_PREFIX="https://github.com/${GITHUB_USER}/${RELEASE_REPO}/releases/download/
 URL="$URL_PREFIX/BravePipe_${TAG}.apk"
 URL_CONSCRYPT="$URL_PREFIX/BravePipe_conscrypt_${TAG}.apk"
 URL_LEGACY="$URL_PREFIX/BravePipe_legacy_${TAG}.apk"
-VERSION_NAME=${TAG/v/}
+VERSION_NAME=${TAG#v}
 VERSION_CODE="$($AAPT d badging $APK_FILE | grep -Po "(?<=\sversionCode=')([0-9.-]+)")"
 
 TEMPFILE="$(mktemp  -p /tmp -t sdflhXXXXXXXXX)"
