@@ -412,6 +412,8 @@ dependencies {
 val okHttpVersion: String = libs.versions.okhttp.get()
 // for JavaNetCookieJar see https://github.com/bravepipeproject/BravePipeExtractor/issues/123
 project.dependencies.implementation("com.squareup.okhttp3:okhttp-urlconnection:$okHttpVersion")
+// this is just a placeholder the actual version will be set below.
+project.dependencies.implementation("com.github.evermind-zz.okhttp3:okhttp-brotli:3.12.13.1-unofficial")
 // for hls support on rumble
 project.dependencies.implementation("com.github.evermind-zz:hlsdownloader:1.0.0")
 project.dependencies.implementation("com.github.evermind-zz:slimhls-converter:1.0.0")
@@ -514,13 +516,16 @@ fun braveLegacyFlavorLastWorkingMinSdk19Libraries(resolutionStrategy: Resolution
             .using(module("androidx.work:work-rxjava3:${androidx_work_last_android_sdk19_version}"))
             .because("we need Sdk 19 support")
 
-        val okhttp_last_android_sdk19_version = "3.12.13"
+        val okhttp_last_android_sdk19_version = "3.12.13.1-unofficial"
         substitute(module("com.squareup.okhttp3:okhttp"))
-            .using(module("com.squareup.okhttp3:okhttp:${okhttp_last_android_sdk19_version}"))
+            .using(module("com.github.evermind-zz.okhttp3:okhttp:${okhttp_last_android_sdk19_version}"))
             .because("we need Sdk 19 support")
         substitute(module("com.squareup.okhttp3:okhttp-urlconnection"))
-            .using(module("com.squareup.okhttp3:okhttp-urlconnection:${okhttp_last_android_sdk19_version}"))
+            .using(module("com.github.evermind-zz.okhttp3:okhttp-urlconnection:${okhttp_last_android_sdk19_version}"))
             .because("we need Sdk 19 support")
+        substitute(module("com.github.evermind-zz.okhttp3:okhttp-brotli"))
+            .using(module("com.github.evermind-zz.okhttp3:okhttp-brotli:${okhttp_last_android_sdk19_version}"))
+            .because("we handled brotli also above, but just want to set the version here")
 
         val webkit_last_android_sdk19_version = "1.12.0"
         substitute(module("androidx.webkit:webkit"))

@@ -27,6 +27,7 @@ import java.util.stream.Stream;
 import okhttp3.OkHttpClient;
 import okhttp3.RequestBody;
 import okhttp3.ResponseBody;
+import okhttp3.brotli.BrotliInterceptor;
 
 public final class DownloaderImpl extends Downloader {
     public static final String USER_AGENT =
@@ -50,6 +51,7 @@ public final class DownloaderImpl extends Downloader {
         theBuilder.readTimeout(30, TimeUnit.SECONDS);
 //                .cache(new Cache(new File(context.getExternalCacheDir(), "okhttp"),
 //                        16 * 1024 * 1024))
+        theBuilder.addInterceptor(BrotliInterceptor.INSTANCE);
         BraveDownloaderImplUtils.addOrRemoveInterceptors(theBuilder);
         BraveDownloaderImplUtils.addCookieManager(theBuilder);
         BraveOkHttpTlsHelper.enableModernTLS(theBuilder);
