@@ -38,6 +38,7 @@ MAIN_RES_PREFIX = "app/src/main/res/"
 MANIFEST_HEADER = "kind\tfqn_or_resource\tlegacy_path\tbase_main_path\tstatus\tcurrent_target_path\n"
 LEDGER_HEADER = "commit\tdecision\treason\n"
 CURRENT_REF = "HEAD"
+DEFAULT_REPORT_DIR = "doc/legacy/reports"
 
 TRANSLATION_STRINGS_PATH_RE = re.compile(r"/res/values-[^/]+/strings\.xml$")
 TRANSLATION_RESOURCE_TAGS = r"string-array|integer-array|plurals|string|array"
@@ -1224,6 +1225,7 @@ def write_report(
                 f"`{entry.target_path or ''}` |\n"
             )
 
+    report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text("".join(lines), encoding="utf-8")
 
 
@@ -1278,7 +1280,11 @@ def main() -> int:
         )
 
     timestamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-    report_path = Path(args.report) if args.report else Path(f"legacy-triage-report-{timestamp}.md")
+    report_path = (
+        Path(args.report)
+        if args.report
+        else Path(DEFAULT_REPORT_DIR) / f"legacy-triage-report-{timestamp}.md"
+    )
     write_report(
         triage,
         base_ref,

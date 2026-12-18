@@ -33,6 +33,7 @@ sys.dont_write_bytecode = True
 
 SCRIPT_NAME = "scripts/brave-legacy-translation-audit.py"
 DEFAULT_LIST = "commit-to-apply-doit.lst"
+DEFAULT_REPORT_DIR = "doc/legacy/reports"
 DEFAULT_MANIFEST = "scripts/legacy-class-manifest.tsv"
 DEFAULT_BASE = "legacy-fork-base"
 DEFAULT_TARGET = "dev"
@@ -174,6 +175,10 @@ def resolve_meta(
         report_path = Path(report_override)
     elif report_ref:
         candidate = Path(report_ref)
+        if not candidate.exists():
+            fallback = Path(DEFAULT_REPORT_DIR) / candidate.name
+            if fallback.exists():
+                candidate = fallback
         if candidate.exists():
             report_path = candidate
 
@@ -581,6 +586,7 @@ def write_report(
             f"{format_key_list(changed).replace('|', '/')} |\n"
         )
 
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(lines), encoding="utf-8")
     return {
         "commits": len(audits),
@@ -646,7 +652,8 @@ def main() -> int:
         output = (
             Path(args.output)
             if args.output
-            else Path(f"legacy-translation-audit-report-{timestamp}.md")
+            else Path(DEFAULT_REPORT_DIR)
+            / f"legacy-translation-audit-report-{timestamp}.md"
         )
         summary = write_report(
             output,

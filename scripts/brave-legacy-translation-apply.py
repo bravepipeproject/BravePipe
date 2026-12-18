@@ -301,6 +301,7 @@ def write_report(
         lines.append("\n## Applied keys per commit\n\n")
         for short, keys in commit_details.items():
             lines.append(f"- `{short}`: {', '.join(keys)}\n")
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(lines), encoding="utf-8")
 
 
@@ -429,7 +430,8 @@ def main() -> int:
         output = (
             Path(args.output)
             if args.output
-            else Path(f"legacy-translation-apply-report-{timestamp}.md")
+            else Path(audit_mod.DEFAULT_REPORT_DIR)
+            / f"legacy-translation-apply-report-{timestamp}.md"
         )
         write_report(
             output,

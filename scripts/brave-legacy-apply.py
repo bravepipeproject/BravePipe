@@ -35,6 +35,7 @@ from types import ModuleType
 sys.dont_write_bytecode = True
 
 SCRIPT_NAME = "scripts/brave-legacy-apply.py"
+REPORT_DIR = "doc/legacy/reports"
 REPORT_GLOB = "legacy-triage-report-*.md"
 TARGET_BRANCH = "legacy"
 PROTECTED_PATHS = frozenset({"settings.gradle.kts"})
@@ -181,7 +182,11 @@ def parse_commit_list(path: Path) -> tuple[str | None, list[BraveReportCommit]]:
 
 
 def latest_report() -> Path:
-    reports = sorted(Path(".").glob(REPORT_GLOB), key=lambda p: p.name)
+    reports: list[Path] = []
+    for directory in (Path(REPORT_DIR), Path(".")):
+        if directory.exists():
+            reports.extend(directory.glob(REPORT_GLOB))
+    reports = sorted(set(reports), key=lambda p: p.name)
     if not reports:
         raise RuntimeError(
             "no legacy-triage-report-*.md found; run ./scripts/legacy-triage.py first"
@@ -528,8 +533,13 @@ def main() -> int:
             list_report, list_commits = parse_commit_list(Path(args.list))
         if args.report:
             report_path = Path(args.report)
-        elif list_report and Path(list_report).exists():
-            report_path = Path(list_report)
+        elif list_report:
+            candidate = Path(list_report)
+            if not candidate.exists():
+                fallback = Path(REPORT_DIR) / candidate.name
+                if fallback.exists():
+                    candidate = fallback
+            report_path = candidate if candidate.exists() else latest_report()
         else:
             report_path = latest_report()
         meta, report_commits = parse_report(report_path)
