@@ -1,1 +1,94 @@
 commit	decision	reason
+18d6ba350	applied	cherry-picked cleanly to legacy (seekbar preview crash fix)
+8deb2feeb	applied	cherry-picked cleanly to legacy (keyboard dismissal fix)
+db8edd3b4	applied	applied manually from commit-to-apply-doit.lst
+a719b898a	applied	applied manually from commit-to-apply-doit.lst
+6740af2c7	applied	applied manually from commit-to-apply-doit.lst
+18d54b622	applied	applied manually from commit-to-apply-doit.lst
+9dd0f1984	applied	applied manually from commit-to-apply-doit.lst
+abf97404a	applied	applied manually from commit-to-apply-doit.lst
+b259b767f	applied	applied manually from commit-to-apply-doit.lst
+e08a9befb	applied	applied manually from commit-to-apply-doit.lst
+845593cd0	applied	applied manually from commit-to-apply-doit.lst
+91e21cee3	applied	applied manually from commit-to-apply-doit.lst
+cd54f56b3	applied	applied manually from commit-to-apply-doit.lst
+96226a882	applied	applied manually from commit-to-apply-doit.lst
+a9f91e692	applied	applied manually (kept KeyboardUtil and added clearFocus)
+10144cbf9	skipped	skipped: legacy SearchFragment uses custom menu_search_fragment/action_filter; upstream dynamic filter menu styling not applicable
+129b5c2bb	applied	applied manually (kept BraveAudioReactor internal-volume mute)
+f9bfd268a	applied	applied manually (reapplied mute fix on BraveAudioReactor)
+9ff614f2f	applied	applied manually (dropped manual audio focus, kept Brave mute)
+4fb9c9c88	applied	applied manually from commit-to-apply-doit.lst
+219324d9d	applied	applied manually (kept legacy extractor version pin)
+88468415c	applied	applied manually from commit-to-apply-doit.lst
+a652ee28c	applied	applied manually from commit-to-apply-doit.lst
+429ee2f6d	applied	applied manually from commit-to-apply-doit.lst
+ebd71388f	applied	applied manually (FilterItem courses/podcasts tabs and migration 8->9)
+1d1f801f5	applied	applied manually from commit-to-apply-doit.lst
+2acfbab5f	applied	applied manually from commit-to-apply-doit.lst
+906bd0868	applied	applied manually (adapted to unofficial OkHttp 3.12 fork BrotliInterceptor API)
+b4003d641	applied	applied manually (kept legacy extractor version pin)
+3195a0675	applied	applied manually from commit-to-apply-doit.lst
+d4eb42edc	applied	applied manually from commit-to-apply-doit.lst
+a17881d65	applied	applied manually from commit-to-apply-doit.lst
+7e5df38aa	applied	applied manually from commit-to-apply-doit.lst
+9b7263467	applied	applied manually from commit-to-apply-doit.lst (FeedDAO docs; legacy already has includePartiallyPlayed)
+f931afa84	applied	applied manually from commit-to-apply-doit.lst
+cd68d95ad	applied	applied manually (kept legacy extractor version pin)
+cc79c90bc	applied	applied manually (kept legacy extractor version pin)
+76c042166	applied	applied manually from commit-to-apply-doit.lst
+be28d12b7	applied	applied manually from commit-to-apply-doit.lst
+3e2a58c83	applied	applied manually from commit-to-apply-doit.lst
+16c5de7ac	applied	applied manually (merged SponsorBlock, MarkableSeekBar and chapters)
+2c13fbd5e	applied	applied manually from commit-to-apply-doit.lst
+80682c2da	applied	applied manually (added haptic state to legacy VideoPlayerUi)
+4b6264de6	applied	applied manually from commit-to-apply-doit.lst
+6660341e2	applied	applied manually from commit-to-apply-doit.lst
+c7fe85205	applied	applied manually from commit-to-apply-doit.lst
+fbee43f92	applied	applied manually from commit-to-apply-doit.lst
+acb7dfd65	applied	applied manually from commit-to-apply-doit.lst
+24b8cbe66	applied	applied manually from commit-to-apply-doit.lst
+6d624c8da	applied	applied manually from commit-to-apply-doit.lst
+ca5d11050	applied	applied manually from commit-to-apply-doit.lst
+81c45ba52	applied	applied manually from commit-to-apply-doit.lst
+f6fa917f5	applied	applied manually (kept legacy translation content, removed KAO warning strings)
+b541f120f	applied	applied manually from commit-to-apply-doit.lst (migration 9->10)
+fa2061b82	applied	applied manually from commit-to-apply-doit.lst
+73717d444	applied	applied manually from commit-to-apply-doit.lst
+2f295de28	applied	applied manually from commit-to-apply-doit.lst
+439e0c7e0	applied	applied manually from commit-to-apply-doit.lst
+61c004ef6	applied	applied manually from commit-to-apply-doit.lst
+50c3a29a6	applied	applied manually from commit-to-apply-doit.lst
+b7752edea	applied	applied manually from commit-to-apply-doit.lst
+d5273d0a4	applied	applied manually from commit-to-apply-doit.lst
+4221c9e2c	applied	applied manually from commit-to-apply-doit.lst
+f707a68bf	applied	applied manually (kept API 19 finish branch, exitProcess instead of restartApp)
+8805c9e8c	applied	applied via translation merge in aggregated commit
+238124c7b	applied	applied via translation merge in aggregated commit
+94005cfe9	applied	applied via translation merge in aggregated commit
+9e3e8a83b	applied	applied via translation merge in aggregated commit
+3037e51c4	applied	applied via translation merge in aggregated commit
+6ef037e06	applied	applied via translation merge in aggregated commit
+730705a28	applied	applied via translation merge in aggregated commit
+40bf7ad66	applied	applied via translation merge in aggregated commit
+3e2159c12	applied	applied via translation merge in aggregated commit
+3147e2a42	applied	applied via translation merge in aggregated commit
+903cf9ece	applied	applied via translation merge in aggregated commit
+377ec518b	applied	applied via translation merge in aggregated commit
+fd36a4ead	applied	applied via translation merge in aggregated commit
+98843e5dc	applied	applied via translation merge in aggregated commit
+89d242369	applied	applied via translation merge in aggregated commit
+596904216	applied	applied via translation merge in aggregated commit
+936ce4943	applied	applied via translation merge in aggregated commit
+219841da4	applied	applied via translation merge in aggregated commit
+517281c5e	applied	applied via translation merge in aggregated commit
+e61cc3628	applied	applied via translation merge in aggregated commit
+d7bc8d56e	applied	applied via translation merge in aggregated commit
+dfd5c8c15	applied	applied via translation merge in aggregated commit
+ab57bd483	applied	applied via translation merge in aggregated commit
+d2f6b76ba	applied	applied via translation merge in aggregated commit
+7436ba101	applied	applied via translation merge in aggregated commit
+9121dc9a2	applied	applied via translation merge in aggregated commit
+62c87aa6b	applied	applied via translation merge in aggregated commit
+c76597c9e	applied	applied via translation merge in aggregated commit
+710fd8d48	applied	applied via translation merge in aggregated commit
