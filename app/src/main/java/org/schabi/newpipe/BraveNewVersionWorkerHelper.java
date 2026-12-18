@@ -36,6 +36,10 @@ public final class BraveNewVersionWorkerHelper {
         if (alternativeApkUrlForCurrentFlavor.isPresent()) {
             final JsonObject jsonObj = (JsonObject) alternativeApkUrlForCurrentFlavor.get();
             newpipeVersionInfo.put("apk", jsonObj.get("url"));
+            final String alternativeVersion = jsonObj.getString("version");
+            if (alternativeVersion != null) {
+                newpipeVersionInfo.put("version", alternativeVersion);
+            }
         }
         return newpipeVersionInfo;
     }
