@@ -68,15 +68,15 @@ public final class TextLinkifier {
                                        @NonNull final CompositeDisposable disposables,
                                        @Nullable final Consumer<TextView> onCompletion) {
         switch (description.type()) {
-            case Description.Type.HTML:
+            case HTML:
                 TextLinkifier.fromHtml(textView, description.content(), htmlCompatFlag,
                         relatedInfoService, relatedStreamUrl, disposables, onCompletion);
                 break;
-            case Description.Type.MARKDOWN:
+            case MARKDOWN:
                 TextLinkifier.fromMarkdown(textView, description.content(),
                         relatedInfoService, relatedStreamUrl, disposables, onCompletion);
                 break;
-            case Description.Type.PLAIN_TEXT:
+            case PLAIN_TEXT:
             default:
                 TextLinkifier.fromPlainText(textView, description.content(),
                         relatedInfoService, relatedStreamUrl, disposables, onCompletion);
