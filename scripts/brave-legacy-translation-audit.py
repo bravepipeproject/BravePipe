@@ -309,7 +309,11 @@ def write_report(
         lines.append(f"Triage report: `{meta.report_path}`  \n")
     lines.append(f"Base: `{meta.base_ref}`  \n")
     lines.append(f"Target: `{meta.target_ref}`  \n")
-    lines.append(f"Legacy reference: `{run_git('rev-parse', '--short', 'HEAD').strip()}`  \n\n")
+    lines.append(f"Legacy reference: `{run_git('rev-parse', '--short', 'HEAD').strip()}`  \n")
+    lines.append(
+        "Reference scan: `app/src/main`, `app/src/brave`, `app/src/braveLegacy` "
+        "Java/Kotlin files and XML resources; all `strings.xml` files excluded.\n\n"
+    )
 
     lines.append("## Summary\n\n")
     lines.append(f"- Skipped commits with translation files: **{len(audits)}**\n")

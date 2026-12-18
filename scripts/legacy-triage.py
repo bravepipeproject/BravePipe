@@ -50,7 +50,19 @@ CODE_RESOURCE_REF_RE = re.compile(r"\bR\.(?:string|plurals|array)\.([A-Za-z0-9_]
 XML_RESOURCE_REF_RE = re.compile(r"@(?:string|plurals|array)/([A-Za-z0-9_]+)")
 GIT_CODE_RESOURCE_REF_ERE = r"R\.(string|plurals|array)\.[A-Za-z0-9_]+"
 GIT_XML_RESOURCE_REF_ERE = r"@(string|plurals|array)/[A-Za-z0-9_]+"
-TRANSLATION_REF_EXCLUDE_PATHSPEC = ":(exclude)app/src/*/res/values-*/strings.xml"
+REFERENCE_FLAVOR_PREFIXES = (
+    "app/src/main",
+    "app/src/brave",
+    "app/src/braveLegacy",
+)
+REFERENCE_CODE_PATHSPECS = tuple(
+    pathspec
+    for prefix in REFERENCE_FLAVOR_PREFIXES
+    for pathspec in (f":(glob){prefix}/**/*.java", f":(glob){prefix}/**/*.kt")
+)
+REFERENCE_XML_PATHSPECS = tuple(
+    f":(glob){prefix}/**/*.xml" for prefix in REFERENCE_FLAVOR_PREFIXES
+) + (":(exclude,glob)**/strings.xml",)
 MAX_KEYS_IN_REASON = 8
 
 # Buckets
@@ -380,18 +392,23 @@ class Triage:
         return "orphaned"
 
     def referenced_resource_keys(self) -> set[str]:
-        """Resource keys mentioned by current legacy code or non-translation XML."""
+        """Resource keys referenced in main/brave/braveLegacy Java/Kotlin and XML.
+
+        All strings.xml files are excluded so that a translation key existing in
+        a strings.xml file is not treated as a code/resource reference.
+        """
         if self._referenced_resource_keys is not None:
             return self._referenced_resource_keys
         keys: set[str] = set()
         code_out = run_git(
-            "grep", "-h", "-o", "-E", GIT_CODE_RESOURCE_REF_ERE, CURRENT_REF, "--", "app/src",
+            "grep", "-h", "-o", "-E", GIT_CODE_RESOURCE_REF_ERE, CURRENT_REF,
+            "--", *REFERENCE_CODE_PATHSPECS,
             check=False,
         )
         keys.update(CODE_RESOURCE_REF_RE.findall(code_out))
         xml_out = run_git(
-            "grep", "-h", "-o", "-E", GIT_XML_RESOURCE_REF_ERE, CURRENT_REF, "--", "app/src",
-            TRANSLATION_REF_EXCLUDE_PATHSPEC,
+            "grep", "-h", "-o", "-E", GIT_XML_RESOURCE_REF_ERE, CURRENT_REF,
+            "--", *REFERENCE_XML_PATHSPECS,
             check=False,
         )
         keys.update(XML_RESOURCE_REF_RE.findall(xml_out))
