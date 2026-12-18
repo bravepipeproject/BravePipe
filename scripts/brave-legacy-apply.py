@@ -46,8 +46,20 @@ REPORT_META_RE = {
     key: re.compile(rf"^{key}: `([^`]+)`", re.M)
     for key in ("Base", "Target", "Manifest", "Ledger")
 }
-BUILD_HINT = (
-    "./gradlew prepareLegacyFlavor assembleBraveLegacyDebug unPrepareLegacyFlavor"
+COMMIT_LIST_LINE_RE = re.compile(
+    r"^\s*\d+\.\s+([0-9a-f]{7,40})\s+([A-Z]+)\s+(.*)$"
+)
+COMMIT_LIST_REPORT_RE = re.compile(r"^Report:\s*(\S+)", re.M)
+INCOMPATIBLE_LEGACY_DEPENDENCY_RE = re.compile(
+    r"\bokhttp[-.]brotli\b|\bokhttp3\.brotli\b|"
+    r"\bCompressionInterceptor\b|\bokhttp3\.Gzip\b|"
+    r"okhttp\.brotli",
+    re.I,
+)
+BUILD_HINTS = (
+    "./gradlew prepareLegacyFlavor",
+    "./gradlew assembleBraveLegacyDebug",
+    "./gradlew unPrepareLegacyFlavor",
 )
 
 
@@ -143,6 +155,27 @@ def parse_report(path: Path) -> tuple[BraveReportMeta, list[BraveReportCommit]]:
             manifest_path=meta["Manifest"],
             ledger_path=meta["Ledger"],
         ),
+        commits,
+    )
+
+
+def parse_commit_list(path: Path) -> tuple[str | None, list[BraveReportCommit]]:
+    text = path.read_text(encoding="utf-8")
+    report_match = COMMIT_LIST_REPORT_RE.search(text)
+    commits: list[BraveReportCommit] = []
+    for line in text.splitlines():
+        match = COMMIT_LIST_LINE_RE.match(line)
+        if match is None:
+            continue
+        commits.append(
+            BraveReportCommit(
+                match.group(1), match.group(2), match.group(3).strip()
+            )
+        )
+    if not commits:
+        raise RuntimeError(f"commit list {path} contains no commit entries")
+    return (
+        report_match.group(1) if report_match else None,
         commits,
     )
 
@@ -293,6 +326,18 @@ def build_plan(
     if not plan.files_to_apply:
         plan.blocked = "no applicable files remain"
         return plan
+
+    if not force:
+        for decision in plan.files_to_apply:
+            added = triage_mod.added_lines(
+                full_commit, *decision_paths(decision)
+            )
+            if any(INCOMPATIBLE_LEGACY_DEPENDENCY_RE.search(line) for line in added):
+                plan.blocked = (
+                    "adds OkHttp 5-only brotli/compression API; legacy pins "
+                    "OkHttp 3.12.13 for SDK 19 (use --force to override)"
+                )
+                return plan
 
     all_files_applied = len(plan.files_to_apply) == len(files)
     all_apply = all(d.bucket == triage_mod.APPLY for d in plan.files_to_apply)
@@ -447,6 +492,16 @@ def main() -> int:
         help="triage report (default: latest legacy-triage-report-*.md)",
     )
     parser.add_argument(
+        "--list",
+        default=None,
+        help="commit list file (applies entries marked APPLY)",
+    )
+    parser.add_argument(
+        "--yes",
+        action="store_true",
+        help="skip the final confirmation prompt",
+    )
+    parser.add_argument(
         "--ledger",
         default=None,
         help="ledger TSV (default: ledger path recorded in the report)",
@@ -467,7 +522,16 @@ def main() -> int:
         triage_mod = load_triage_module()
         root = Path(run_git("rev-parse", "--show-toplevel").strip())
         os.chdir(root)
-        report_path = Path(args.report) if args.report else latest_report()
+        list_report: str | None = None
+        list_commits: list[BraveReportCommit] = []
+        if args.list:
+            list_report, list_commits = parse_commit_list(Path(args.list))
+        if args.report:
+            report_path = Path(args.report)
+        elif list_report and Path(list_report).exists():
+            report_path = Path(list_report)
+        else:
+            report_path = latest_report()
         meta, report_commits = parse_report(report_path)
         ledger_path = resolve_ledger_path(meta, args.ledger)
         state_error = check_repository_state(triage_mod, ledger_path)
@@ -476,9 +540,14 @@ def main() -> int:
             return 2
 
         ledger = triage_mod.load_ledger(ledger_path)
+        source_commits = report_commits
+        if args.list:
+            source_commits = [
+                commit for commit in list_commits if commit.verdict == "APPLY"
+            ]
         available = [
             commit
-            for commit in report_commits
+            for commit in source_commits
             if not triage_mod.ledger_matches(ledger, commit.short)
         ]
         print(f"Report: {report_path}")
@@ -486,7 +555,10 @@ def main() -> int:
             f"Base: {meta.base_ref}  Target: {meta.target_ref}  "
             f"Ledger: {ledger_path}"
         )
-        selected_indices = prompt_selection(available)
+        if args.list and args.yes:
+            selected_indices = list(range(1, len(available) + 1))
+        else:
+            selected_indices = prompt_selection(available)
         if selected_indices is None:
             print("Cancelled.")
             return 0
@@ -515,16 +587,27 @@ def main() -> int:
 
         for plan in plans:
             print_plan(plan)
-        if any(plan.blocked for plan in plans):
+        if args.list:
+            blocked = [plan for plan in plans if plan.blocked]
+            if blocked:
+                print(
+                    f"\nSkipping {len(blocked)} blocked commit(s) from the list.",
+                    file=sys.stderr,
+                )
+            plans = [plan for plan in plans if not plan.blocked]
+            if not plans:
+                return 1
+        elif any(plan.blocked for plan in plans):
             print(
                 "\nSelection contains blocked commit(s); nothing was applied.",
                 file=sys.stderr,
             )
             return 1
-        answer = input("\nApply these commits? [y/N] ").strip().lower()
-        if answer not in ("y", "yes"):
-            print("Cancelled.")
-            return 0
+        if not args.yes:
+            answer = input("\nApply these commits? [y/N] ").strip().lower()
+            if answer not in ("y", "yes"):
+                print("Cancelled.")
+                return 0
 
         for plan in plans:
             print(f"\nApplying {plan.report_commit.short} ({plan.method})...")
@@ -538,7 +621,9 @@ def main() -> int:
             print(f"Applied {plan.report_commit.short} and recorded in {ledger_path}")
             print(run_git("log", "-1", "--format=%h %s").strip())
 
-        print(f"\nDone. Build hint: {BUILD_HINT}")
+        print("\nDone. Run the legacy build in separate steps:")
+        for command in BUILD_HINTS:
+            print(f"  {command}")
         return 0
     except (RuntimeError, OSError) as error:
         print(f"Error: {error}", file=sys.stderr)

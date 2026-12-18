@@ -126,6 +126,13 @@ UNSAFE_CONTENT_PATTERNS = [
     re.compile(r"\bmaterial3\b"),
 ]
 
+LEGACY_INCOMPATIBLE_DEPENDENCY_RE = re.compile(
+    r"\bokhttp[-.]brotli\b|\bokhttp3\.brotli\b|"
+    r"\bCompressionInterceptor\b|\bokhttp3\.Gzip\b|"
+    r"okhttp\.brotli",
+    re.I,
+)
+
 KMP_SPECIFIC_PATTERNS = [
     *UNSAFE_CONTENT_PATTERNS,
     re.compile(r"\bimport\s+newpipe\.shared\.generated\.resources\b"),
@@ -818,6 +825,13 @@ def classify_file(
 
     modified_lines = added_lines(
         commit, old_path, new_path) if old_path != new_path else added_lines(commit, new_path)
+    if any(LEGACY_INCOMPATIBLE_DEPENDENCY_RE.search(line) for line in modified_lines):
+        decision.bucket = SKIP
+        decision.reason = (
+            "adds OkHttp 5-only brotli/compression API; legacy pins "
+            "OkHttp 3.12.13 for SDK 19"
+        )
+        return decision
     if contains_kmp_reference(modified_lines):
         decision.is_kmp = True
     if is_unsafe_diff(modified_lines):
