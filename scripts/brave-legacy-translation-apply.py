@@ -76,6 +76,7 @@ class ApplyStats:
     updated_keys: set[tuple[str, str]] = field(default_factory=set)
     unreferenced_ignored: set[tuple[str, str]] = field(default_factory=set)
     removals_ignored: set[tuple[str, str]] = field(default_factory=set)
+    placeholder_mismatches: set[str] = field(default_factory=set)
     per_commit: dict[str, int] = field(default_factory=dict)
     per_commit_locales: dict[str, set[str]] = field(default_factory=dict)
 
@@ -157,6 +158,9 @@ def merge_translations(
     stats = ApplyStats()
     file_texts: dict[str, str | None] = {}
     commit_details: dict[str, list[str]] = {}
+    default_defs = audit_mod.parse_definition_blocks(
+        audit_mod.read_path_text(Path(audit_mod.DEFAULT_STRINGS_PATH))
+    )
     for entry in entries:
         if entry.verdict != "SKIP":
             continue
@@ -188,6 +192,12 @@ def merge_translations(
                 new_block = after[key]
                 if before.get(key) == new_block:
                     continue
+                if key[0] == "string" and key in default_defs:
+                    if audit_mod.placeholder_signature(
+                        default_defs[key]
+                    ) != audit_mod.placeholder_signature(new_block):
+                        stats.placeholder_mismatches.add(key[1])
+                        continue
                 target, is_override = target_path_for_key(
                     triage_mod, locale, key, file_texts
                 )
@@ -261,7 +271,11 @@ def write_report(
         f"- Unreferenced keys ignored: **{len(stats.unreferenced_ignored)}**\n"
     )
     lines.append(
-        f"- Referenced removals preserved (not deleted): **{len(stats.removals_ignored)}**\n\n"
+        f"- Referenced removals preserved (not deleted): **{len(stats.removals_ignored)}**\n"
+    )
+    lines.append(
+        f"- Translations skipped due to placeholder mismatch: "
+        f"**{len(stats.placeholder_mismatches)}**\n\n"
     )
     lines.append(
         "Only referenced additions and updates are applied. Existing legacy "
@@ -437,7 +451,8 @@ def main() -> int:
             f"Overrides updated: {len(stats.override_files)}; "
             f"main files updated: {len(stats.main_files)}; "
             f"ignored unreferenced keys: {len(stats.unreferenced_ignored)}; "
-            f"preserved removals: {len(stats.removals_ignored)}"
+            f"preserved removals: {len(stats.removals_ignored)}; "
+            f"placeholder mismatches skipped: {len(stats.placeholder_mismatches)}"
         )
         if commit_hash:
             print(f"Commit: {commit_hash}")

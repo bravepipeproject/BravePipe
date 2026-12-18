@@ -18,6 +18,7 @@
 from __future__ import annotations
 
 import argparse
+import collections
 import datetime
 import importlib.util
 import os
@@ -44,6 +45,26 @@ REPORT_META_RE = {
     for key in ("Base", "Target", "Manifest")
 }
 TRANSLATION_LOCALE_RE = re.compile(r"/res/(values-[^/]+)/strings\.xml$")
+DEFAULT_STRINGS_PATH = "app/src/main/res/values/strings.xml"
+RESOURCE_DEFINITION_ROOTS = (
+    "app/src/main/res",
+    "app/src/brave/res",
+    "app/src/braveLegacy/res",
+    "app/src/sponsorblock/res",
+)
+DEFAULT_VALUES_ROOTS = RESOURCE_DEFINITION_ROOTS
+TRANSLATION_ROOTS = RESOURCE_DEFINITION_ROOTS
+RESOURCE_KIND_BY_TAG = {
+    "string": "string",
+    "plurals": "plurals",
+    "string-array": "array",
+    "integer-array": "array",
+    "array": "array",
+}
+PLACEHOLDER_RE = re.compile(
+    r"%(?:(?P<pos>\d+)\$)?(?P<flags>[#+0,-]*)?(?P<width>\d+)?"
+    r"(?:\.(?P<prec>\d+))?(?P<conv>[a-zA-Z%])"
+)
 
 
 @dataclass
@@ -278,6 +299,130 @@ def format_key_list(keys: set[tuple[str, str]]) -> str:
     return ", ".join(sorted(f"{tag}/{name}" for tag, name in keys))
 
 
+def parse_definition_blocks(
+    text: str,
+) -> dict[tuple[str, str], str]:
+    definitions: dict[tuple[str, str], str] = {}
+    for match in re.finditer(
+        r"<(?P<tag>string-array|integer-array|plurals|string|array)\b"
+        r"[^>]*\bname=\"(?P<name>[^\"]+)\"[^>]*"
+        r"(?:/>|>.*?</(?P=tag)\s*>)",
+        text,
+        re.S,
+    ):
+        kind = RESOURCE_KIND_BY_TAG[match.group("tag")]
+        definitions[(kind, match.group("name"))] = match.group(0)
+    return definitions
+
+
+def read_path_text(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8")
+    except OSError:
+        return ""
+
+
+def collect_definition_index(
+    paths: list[Path],
+) -> dict[tuple[str, str], set[str]]:
+    index: dict[tuple[str, str], set[str]] = {}
+    for path in paths:
+        for key in parse_definition_blocks(read_path_text(path)):
+            index.setdefault(key, set()).add(str(path))
+    return index
+
+
+def collect_missing_default_references(
+    referenced_resources: dict[tuple[str, str], set[str]],
+) -> tuple[list[tuple[str, str, set[str], set[str]]], int]:
+    default_defs = parse_definition_blocks(read_path_text(Path(DEFAULT_STRINGS_PATH)))
+    other_paths: list[Path] = []
+    for root in DEFAULT_VALUES_ROOTS:
+        values_dir = Path(root) / "values"
+        if values_dir.exists():
+            for path in sorted(values_dir.glob("*.xml")):
+                if str(path) != DEFAULT_STRINGS_PATH:
+                    other_paths.append(path)
+    other_defs = collect_definition_index(other_paths)
+    missing: list[tuple[str, str, set[str], set[str]]] = []
+    undefined_count = 0
+    for key, refs in sorted(referenced_resources.items()):
+        if key in default_defs:
+            continue
+        defined_elsewhere = other_defs.get(key, set())
+        if not defined_elsewhere:
+            undefined_count += 1
+        missing.append((key[0], key[1], refs, defined_elsewhere))
+    return missing, undefined_count
+
+
+def format_paths(paths: set[str], max_items: int = 3) -> str:
+    ordered = sorted(paths)
+    shown = ordered[:max_items]
+    suffix = f" (+{len(ordered) - len(shown)} more)" if len(ordered) > max_items else ""
+    return ", ".join(f"`{path}`" for path in shown) + suffix if shown else "-"
+
+
+def placeholder_signature(text: str) -> collections.Counter:
+    signature: collections.Counter = collections.Counter()
+    implicit_position = 1
+    for match in PLACEHOLDER_RE.finditer(text):
+        conversion = match.group("conv")
+        if conversion == "%":
+            continue
+        if match.group("pos"):
+            position = int(match.group("pos"))
+        else:
+            position = implicit_position
+            implicit_position += 1
+        signature[(position, conversion)] += 1
+    return signature
+
+
+def format_placeholder_signature(signature: collections.Counter) -> str:
+    if not signature:
+        return "(none)"
+    return ", ".join(
+        f"%{position}${conversion} x{count}"
+        for (position, conversion), count in sorted(signature.items())
+    )
+
+
+def collect_placeholder_mismatches() -> list[tuple[str, str, str, str, str]]:
+    default_defs = parse_definition_blocks(read_path_text(Path(DEFAULT_STRINGS_PATH)))
+    mismatches: list[tuple[str, str, str, str, str]] = []
+    seen_files: set[str] = set()
+    for root in TRANSLATION_ROOTS:
+        res_dir = Path(root)
+        if not res_dir.exists():
+            continue
+        for path in sorted(res_dir.glob("values-*/strings.xml")):
+            path_text = str(path)
+            if path_text in seen_files:
+                continue
+            seen_files.add(path_text)
+            translations = parse_definition_blocks(read_path_text(path))
+            for key, block in sorted(translations.items()):
+                if key[0] != "string":
+                    continue
+                default_block = default_defs.get(key)
+                if default_block is None:
+                    continue
+                default_sig = placeholder_signature(default_block)
+                translation_sig = placeholder_signature(block)
+                if default_sig != translation_sig:
+                    mismatches.append(
+                        (
+                            path_text,
+                            key[1],
+                            key[0],
+                            format_placeholder_signature(default_sig),
+                            format_placeholder_signature(translation_sig),
+                        )
+                    )
+    return mismatches
+
+
 def write_report(
     path: Path,
     list_path: Path,
@@ -286,6 +431,9 @@ def write_report(
     skipped_without_translation: int,
     aggregates: dict[tuple[str, str], KeyAggregate],
     referenced_keys: set[str],
+    missing_default: list[tuple[str, str, set[str], set[str]]],
+    undefined_default_count: int,
+    placeholder_mismatches: list[tuple[str, str, str, str, str]],
 ) -> dict[str, int]:
     total_added = sum(len(a.added) for a in audits)
     total_updated = sum(len(a.updated) for a in audits)
@@ -330,7 +478,18 @@ def write_report(
     lines.append(
         f"- Referenced by current legacy code/resources: **{len(used)}**\n"
     )
-    lines.append(f"- Not referenced by current legacy code/resources: **{len(unused)}**\n\n")
+    lines.append(f"- Not referenced by current legacy code/resources: **{len(unused)}**\n")
+    lines.append(
+        f"- Referenced keys missing from `{DEFAULT_STRINGS_PATH}`: "
+        f"**{len(missing_default)}** "
+        f"(defined in another legacy default values XML: "
+        f"**{len(missing_default) - undefined_default_count}**, "
+        f"not defined in any legacy default values XML: **{undefined_default_count}**)\n"
+    )
+    lines.append(
+        f"- Format placeholder mismatches in current translations: "
+        f"**{len(placeholder_mismatches)}**\n\n"
+    )
 
     lines.append("## Referenced keys\n\n")
     if used:
@@ -353,6 +512,54 @@ def write_report(
             lines.append(
                 f"| `{agg.name}` | {agg.tag} | {agg.change_summary()} | "
                 f"{', '.join(sorted(agg.commits))} | {', '.join(sorted(agg.locales))} |\n"
+            )
+    else:
+        lines.append("(none)\n")
+    lines.append("\n")
+
+    lines.append(
+        f"## Referenced keys missing from `{DEFAULT_STRINGS_PATH}`\n\n"
+    )
+    lines.append(
+        "Keys referenced by Java/Kotlin or non-strings.xml XML resources in "
+        "`main`, `brave`, and `braveLegacy`, but not defined in the main "
+        "default `values/strings.xml`. `Defined elsewhere` lists other legacy "
+        "default `values/*.xml` files defining the same kind/key. Entries "
+        "with `-` may include Gradle `resValue`/library-provided resources "
+        "(for example `app_name`, appcompat/exoplayer attributes).\n\n"
+    )
+    if missing_default:
+        lines.append("| Key | Kind | Referenced in | Defined elsewhere |\n")
+        lines.append("|-----|------|---------------|-------------------|\n")
+        for kind, name, refs, defined_elsewhere in missing_default:
+            lines.append(
+                f"| `{name}` | {kind} | {format_paths(refs)} | "
+                f"{format_paths(defined_elsewhere)} |\n"
+            )
+    else:
+        lines.append("(none)\n")
+    lines.append("\n")
+
+    lines.append("## Format placeholder mismatches\n\n")
+    lines.append(
+        "Compares `%` format placeholders (argument index and conversion type) "
+        "in current translation `strings.xml` `<string>` entries against the default "
+        "`app/src/main/res/values/strings.xml` definition for the same key. "
+        "Plural entries are not compared here because plural "
+        "categories can legitimately omit or add numeric placeholders. "
+        "Call-site argument types still need code review/Lint.\n\n"
+    )
+    if placeholder_mismatches:
+        lines.append(
+            "| File | Key | Kind | Default placeholders | Translation placeholders |\n"
+        )
+        lines.append(
+            "|------|-----|------|----------------------|--------------------------|\n"
+        )
+        for file_path, key, kind, default_sig, translation_sig in placeholder_mismatches:
+            lines.append(
+                f"| `{file_path}` | `{key}` | {kind} | {default_sig} | "
+                f"{translation_sig} |\n"
             )
     else:
         lines.append("(none)\n")
@@ -382,6 +589,9 @@ def write_report(
         "keys": len(unique_keys),
         "used": len(used),
         "unused": len(unused),
+        "missing_default": len(missing_default),
+        "undefined_default": undefined_default_count,
+        "placeholder_mismatches": len(placeholder_mismatches),
     }
 
 
@@ -425,7 +635,12 @@ def main() -> int:
         triage = triage_mod.Triage(
             meta.base_ref, meta.target_ref, Path(meta.manifest_path)
         )
-        referenced_keys = triage.referenced_resource_keys()
+        referenced_resources = triage.referenced_resources()
+        referenced_keys = {name for _, name in referenced_resources}
+        missing_default, undefined_default_count = collect_missing_default_references(
+            referenced_resources
+        )
+        placeholder_mismatches = collect_placeholder_mismatches()
 
         timestamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
         output = (
@@ -441,6 +656,9 @@ def main() -> int:
             skipped_without_translation,
             aggregates,
             referenced_keys,
+            missing_default,
+            undefined_default_count,
+            placeholder_mismatches,
         )
         unreferenced = sorted(
             agg.name
@@ -455,6 +673,15 @@ def main() -> int:
         print(
             f"Unique keys: {summary['keys']} "
             f"(referenced: {summary['used']}, unreferenced: {summary['unused']})"
+        )
+        print(
+            f"Missing from default strings.xml: {summary['missing_default']} "
+            f"(not defined in any legacy default values XML: "
+            f"{summary['undefined_default']})"
+        )
+        print(
+            f"Placeholder mismatches in current translations: "
+            f"{summary['placeholder_mismatches']}"
         )
         if unreferenced:
             if len(unreferenced) <= 20:

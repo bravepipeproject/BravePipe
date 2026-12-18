@@ -40,14 +40,20 @@ LEDGER_HEADER = "commit\tdecision\treason\n"
 CURRENT_REF = "HEAD"
 
 TRANSLATION_STRINGS_PATH_RE = re.compile(r"/res/values-[^/]+/strings\.xml$")
-TRANSLATION_RESOURCE_TAGS = r"string|plurals|string-array|integer-array|array"
+TRANSLATION_RESOURCE_TAGS = r"string-array|integer-array|plurals|string|array"
 TRANSLATION_RESOURCE_BLOCK_RE = re.compile(
     rf'<(?P<tag>{TRANSLATION_RESOURCE_TAGS})\b[^>]*\bname="(?P<name>[^"]+)"[^>]*'
     rf'(?:/>|>.*?</(?P=tag)\s*>)',
     re.S,
 )
 CODE_RESOURCE_REF_RE = re.compile(r"\bR\.(?:string|plurals|array)\.([A-Za-z0-9_]+)")
+CODE_RESOURCE_REF_TYPED_RE = re.compile(
+    r"\bR\.(string|plurals|array)\.([A-Za-z0-9_]+)"
+)
 XML_RESOURCE_REF_RE = re.compile(r"@(?:string|plurals|array)/([A-Za-z0-9_]+)")
+XML_RESOURCE_REF_TYPED_RE = re.compile(
+    r"@(string|plurals|array)/([A-Za-z0-9_]+)"
+)
 GIT_CODE_RESOURCE_REF_ERE = r"R\.(string|plurals|array)\.[A-Za-z0-9_]+"
 GIT_XML_RESOURCE_REF_ERE = r"@(string|plurals|array)/[A-Za-z0-9_]+"
 REFERENCE_FLAVOR_PREFIXES = (
@@ -296,6 +302,7 @@ class Triage:
         self._target_source_cache: dict[str, str] = {}
         self._target_fqn_cache: dict[str, list[str]] | None = None
         self._referenced_resource_keys: set[str] | None = None
+        self._referenced_resources: dict[tuple[str, str], set[str]] | None = None
         self.entries: list[ManifestEntry] = []
         self.by_key: dict[str, ManifestEntry] = {}
         self.by_main_path: dict[str, ManifestEntry] = {}
@@ -391,29 +398,43 @@ class Triage:
         entry.target_path = None
         return "orphaned"
 
-    def referenced_resource_keys(self) -> set[str]:
-        """Resource keys referenced in main/brave/braveLegacy Java/Kotlin and XML.
+    def referenced_resources(self) -> dict[tuple[str, str], set[str]]:
+        """Map (resource kind, key) to files referencing it in legacy code/XML.
 
-        All strings.xml files are excluded so that a translation key existing in
-        a strings.xml file is not treated as a code/resource reference.
+        Scans main/brave/braveLegacy Java/Kotlin files and XML resources. All
+        strings.xml files are excluded so an existing string definition is not
+        treated as a reference.
         """
-        if self._referenced_resource_keys is not None:
-            return self._referenced_resource_keys
-        keys: set[str] = set()
-        code_out = run_git(
-            "grep", "-h", "-o", "-E", GIT_CODE_RESOURCE_REF_ERE, CURRENT_REF,
-            "--", *REFERENCE_CODE_PATHSPECS,
-            check=False,
+        if self._referenced_resources is not None:
+            return self._referenced_resources
+        refs: dict[tuple[str, str], set[str]] = {}
+        scans = (
+            (GIT_CODE_RESOURCE_REF_ERE, CODE_RESOURCE_REF_TYPED_RE, REFERENCE_CODE_PATHSPECS),
+            (GIT_XML_RESOURCE_REF_ERE, XML_RESOURCE_REF_TYPED_RE, REFERENCE_XML_PATHSPECS),
         )
-        keys.update(CODE_RESOURCE_REF_RE.findall(code_out))
-        xml_out = run_git(
-            "grep", "-h", "-o", "-E", GIT_XML_RESOURCE_REF_ERE, CURRENT_REF,
-            "--", *REFERENCE_XML_PATHSPECS,
-            check=False,
-        )
-        keys.update(XML_RESOURCE_REF_RE.findall(xml_out))
-        self._referenced_resource_keys = keys
-        return keys
+        for ere, typed_re, pathspecs in scans:
+            out = run_git(
+                "grep", "-n", "-o", "-E", ere, CURRENT_REF,
+                "--", *pathspecs,
+                check=False,
+            )
+            for line in out.splitlines():
+                parts = line.split(":", 3)
+                if len(parts) != 4:
+                    continue
+                path, match_text = parts[1], parts[3]
+                for match in typed_re.finditer(match_text):
+                    key = (match.group(1), match.group(2))
+                    refs.setdefault(key, set()).add(path)
+        self._referenced_resources = refs
+        self._referenced_resource_keys = {name for _, name in refs}
+        return refs
+
+    def referenced_resource_keys(self) -> set[str]:
+        """Resource key names referenced in main/brave/braveLegacy Java/Kotlin/XML."""
+        if self._referenced_resource_keys is None:
+            self.referenced_resources()
+        return self._referenced_resource_keys
 
     def _find_in_target(self, fqn: str) -> str | None:
         name = simple_name(fqn)
