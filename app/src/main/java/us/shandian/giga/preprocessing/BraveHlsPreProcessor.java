@@ -94,6 +94,9 @@ public class BraveHlsPreProcessor implements BravePreprocessing {
      * Use {@link DownloaderImpl} to fetch the playlist etc.
      */
     public static class FetchWithDownloaderImpl implements Fetcher {
+        private static final int HTTP_OK_MIN = 200;
+        private static final int HTTP_OK_MAX = 299;
+
         public FetchWithDownloaderImpl() {
         }
 
@@ -105,7 +108,15 @@ public class BraveHlsPreProcessor implements BravePreprocessing {
         public InputStream fetchContent(URI uri) throws IOException {
             try {
                 Response response = DownloaderImpl.getInstance().get(uri.toString());
-                return stringToInputStream(response.responseBody());
+                int responseCode = response.responseCode();
+                if (responseCode < HTTP_OK_MIN || responseCode > HTTP_OK_MAX) {
+                    throw new IOException("HTTP " + responseCode + " while fetching " + uri);
+                }
+                String body = response.responseBody();
+                if (body == null) {
+                    throw new IOException("Empty response body while fetching " + uri);
+                }
+                return stringToInputStream(body);
             } catch (ReCaptchaException e) {
                 throw new IOException(e);
             }
