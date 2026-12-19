@@ -5,6 +5,7 @@ import static android.support.v4.media.session.PlaybackStateCompat.ACTION_SKIP_T
 import static android.support.v4.media.session.PlaybackStateCompat.ACTION_SKIP_TO_QUEUE_ITEM;
 
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.ResultReceiver;
 import android.support.v4.media.MediaDescriptionCompat;
@@ -29,6 +30,9 @@ import java.util.Optional;
 
 public class PlayQueueNavigator implements MediaSessionConnector.QueueNavigator {
     private static final int MAX_QUEUE_SIZE = 10;
+    // same value as MediaSessionCompat.QueueItem.UNKNOWN_ID, duplicated so that
+    // MediaSessionCompat.QueueItem is not referenced on devices before API 21
+    private static final long UNKNOWN_QUEUE_ITEM_ID = -1;
 
     private final MediaSessionCompat mediaSession;
     private final Player player;
@@ -40,7 +44,7 @@ public class PlayQueueNavigator implements MediaSessionConnector.QueueNavigator 
         this.mediaSession = mediaSession;
         this.player = player;
 
-        this.activeQueueItemId = MediaSessionCompat.QueueItem.UNKNOWN_ID;
+        this.activeQueueItemId = UNKNOWN_QUEUE_ITEM_ID;
     }
 
     @Override
@@ -57,7 +61,7 @@ public class PlayQueueNavigator implements MediaSessionConnector.QueueNavigator 
     @Override
     public void onCurrentMediaItemIndexChanged(
             @NonNull final com.google.android.exoplayer2.Player exoPlayer) {
-        if (activeQueueItemId == MediaSessionCompat.QueueItem.UNKNOWN_ID
+        if (activeQueueItemId == UNKNOWN_QUEUE_ITEM_ID
                 || exoPlayer.getCurrentTimeline().getWindowCount() > MAX_QUEUE_SIZE) {
             publishFloatingQueueWindow();
         } else if (!exoPlayer.getCurrentTimeline().isEmpty()) {
@@ -90,12 +94,20 @@ public class PlayQueueNavigator implements MediaSessionConnector.QueueNavigator 
     }
 
     private void publishFloatingQueueWindow() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
+            // Loading MediaSessionCompat.QueueItem resolves android.media.session.MediaSession
+            // .QueueItem, which does not exist before API 21, causing a ClassNotFoundException
+            // on KitKat. The queue has no consumer there anyway: MediaSessionCompat is backed
+            // by RemoteControlClient, which has no queue concept (metadata still works).
+            return;
+        }
+
         final int windowCount = Optional.ofNullable(player.getPlayQueue())
                 .map(PlayQueue::size)
                 .orElse(0);
         if (windowCount == 0) {
             mediaSession.setQueue(Collections.emptyList());
-            activeQueueItemId = MediaSessionCompat.QueueItem.UNKNOWN_ID;
+            activeQueueItemId = UNKNOWN_QUEUE_ITEM_ID;
             return;
         }
 
