@@ -15,8 +15,13 @@ public abstract class BraveDownloadManagerService extends Service {
             final DownloadManager mManager) {
         final Thread prepareHlsDownload = new Thread(() -> { // own thread as we have network I/O
             final BravePreprocessing preProcessor = new BraveHlsPreProcessor();
-            preProcessor.modifyMission(mission);
-            mManager.startMission(mission);
+            try {
+                preProcessor.modifyMission(mission);
+                mManager.startMission(mission);
+            } catch (RuntimeException e) {
+                // notifyError(Exception) is package private in DownloadMission
+                mission.notifyError(DownloadMission.ERROR_UNKNOWN_EXCEPTION, e);
+            }
         });
         prepareHlsDownload.setName("PrepareHls");
         prepareHlsDownload.start();
