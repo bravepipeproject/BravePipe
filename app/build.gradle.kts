@@ -425,7 +425,7 @@ project.dependencies.implementation("com.squareup.okhttp3:okhttp-urlconnection:$
 // this is just a placeholder the actual version will be set below.
 project.dependencies.implementation("com.github.evermind-zz.okhttp3:okhttp-brotli:3.12.13.1-unofficial")
 // for hls support on rumble
-project.dependencies.implementation("com.github.evermind-zz:hlsdownloader:1.0.0")
+project.dependencies.implementation("com.github.evermind-zz:hlsdownloader:1.1.0")
 project.dependencies.implementation("com.github.evermind-zz:slimhls-converter:1.0.0")
 // apk upgrade dialog/downloader
 project.dependencies.implementation("com.github.evermind-zz.AppUpdater:app-dialog:1.2.0-1.2.0")

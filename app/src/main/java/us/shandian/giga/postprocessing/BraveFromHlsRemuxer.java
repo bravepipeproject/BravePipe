@@ -38,7 +38,8 @@ public class BraveFromHlsRemuxer extends Postprocessing {
             BraveHlsConverterToMp4 converterToMp4 = new BraveHlsConverterToMp4(this.mission);
             converterToMp4.convert(sources, out);
         } catch (InterruptedException e) {
-            throw new RuntimeException(e);
+            Thread.currentThread().interrupt();
+            throw new IOException("HLS conversion interrupted", e);
         }
         return OK_RESULT;
     }
@@ -55,22 +56,27 @@ public class BraveFromHlsRemuxer extends Postprocessing {
 
         @Override
         public InputStream get(URI uri, int i) throws IOException {
-            if (segmentStreams.length > i) {
-                return new SharpInputStream(segmentStreams[i]);
+            if (i < 0 || i >= segmentStreams.length) {
+                throw new IOException("No HLS segment stream for index " + i
+                        + " (" + uri + ")");
             }
-            throw new RuntimeException("there is not stream for index: " + i);
+            return new SharpInputStream(segmentStreams[i]);
         }
     }
 
     private static class BraveHlsConverterToMp4 {
 
-        private final File tempDir;
+        private static final String TEMP_DIR_PREFIX = "hls_remux_";
+        private static final int MAX_TEMP_NAME_LENGTH = 48;
+
+        private final File tempDirRoot;
+        private File tempDir;
         private final DownloadMission mission;
 
         BraveHlsConverterToMp4(DownloadMission mission) {
             this.mission = mission;
             final Context context = App.getInstance().getApplicationContext();
-            this.tempDir = new File(context.getExternalFilesDir(null), "ffmpeg_temp");
+            this.tempDirRoot = context.getExternalFilesDir(null);
         }
 
         private FFmpegSegmentCombiner createCombiner() {
@@ -97,66 +103,114 @@ public class BraveFromHlsRemuxer extends Postprocessing {
                 SharpStream[] segmentStreams,
                 SharpStream outputStream)
                 throws IOException, InterruptedException {
-            createTempDir();
-
+            if (!(mission.braveArbitraryData instanceof List<?>)) {
+                throw new IOException("Missing HLS segment data for remuxing");
+            }
+            tempDir = createTempDir();
             File remuxedFile = new File(tempDir, "output.mp4");
-            SegmentInputStreamProvider segmentInputStreamProvider = new SegmentInputStreamProvider(segmentStreams);
-            HlsMediaProcessor hlsMediaProcessor = new HlsMediaProcessor(null, tempDir.getAbsolutePath(), remuxedFile.getAbsolutePath(),
-                    null,
-                    null,
-                    1, null,
-                    createCombiner(),
-                    (progress, total) -> {
-                    },
-                    (state, message) -> {
-                    },
-                    true
-            );
+            try {
+                SegmentInputStreamProvider segmentInputStreamProvider = new SegmentInputStreamProvider(segmentStreams);
+                HlsMediaProcessor hlsMediaProcessor = new HlsMediaProcessor(null, tempDir.getAbsolutePath(), remuxedFile.getAbsolutePath(),
+                        null,
+                        null,
+                        1, null,
+                        createCombiner(),
+                        (progress, total) -> {
+                        },
+                        (state, message) -> {
+                        },
+                        true
+                );
 
-            if (mission.braveArbitraryData instanceof List<?>) {
                 @SuppressWarnings("unchecked") final List<HlsParser.Segment> segments = (List<HlsParser.Segment>) mission.braveArbitraryData;
                 hlsMediaProcessor.setSegments(segments);
                 hlsMediaProcessor.processSegments(segmentInputStreamProvider);
                 hlsMediaProcessor.finalizeDownload();
 
                 copyFileToStream(remuxedFile, outputStream);
+            } finally {
+                cleanupTempFiles(remuxedFile);
             }
-
-            cleanupTempFiles(remuxedFile);
         }
 
         private void copyFileToStream(
                 File inFile,
                 SharpStream outStream) throws IOException {
             Source source = Okio.source(inFile);
-            SharpOutputStream sharpOutputStream = new SharpOutputStream(outStream);
-            Sink sink = Okio.sink(sharpOutputStream);
-
             BufferedSource bufferedSource = Okio.buffer(source);
-            BufferedSink bufferedSink = Okio.buffer(sink);
+            try {
+                SharpOutputStream sharpOutputStream = new SharpOutputStream(outStream);
+                Sink sink = Okio.sink(sharpOutputStream);
+                BufferedSink bufferedSink = Okio.buffer(sink);
 
-            // Read all data from source to sink
-            bufferedSource.readAll(bufferedSink);
+                // Read all data from source to sink
+                bufferedSource.readAll(bufferedSink);
 
-            // Flush the buffered sink to ensure all data is pushed through
-            bufferedSink.flush();
-
-            // close only the source. The 'out' stream will be properly closed by the
-            // Postprocessing framework in CircularFileWriter.finalizeFile().
-            // If we close it here the framework would crash as it can no longer finalize it
-            bufferedSource.close();
+                // Flush the buffered sink to ensure all data is pushed through
+                bufferedSink.flush();
+            } finally {
+                // close only the source. The 'out' stream will be properly closed by the
+                // Postprocessing framework in CircularFileWriter.finalizeFile().
+                // If we close it here the framework would crash as it can no longer finalize it
+                bufferedSource.close();
+            }
         }
 
-        private void createTempDir() {
-            if (!tempDir.exists()) {
-                tempDir.mkdirs();
+        private File createTempDir() throws IOException {
+            if (tempDirRoot == null) {
+                throw new IOException("External files directory is unavailable");
             }
+            if (!tempDirRoot.exists() && !tempDirRoot.mkdirs()) {
+                throw new IOException("Failed to create directory: " + tempDirRoot);
+            }
+            File dir = new File(tempDirRoot, buildTempDirName()).getAbsoluteFile();
+            deleteRecursively(dir);
+            if (!dir.mkdirs()) {
+                throw new IOException("Failed to create temporary directory: " + dir);
+            }
+            return dir;
+        }
+
+        private String buildTempDirName() {
+            StringBuilder name = new StringBuilder(TEMP_DIR_PREFIX);
+            name.append(mission.timestamp);
+            if (mission.storage != null) {
+                String storageName = mission.storage.getName();
+                if (storageName != null && !storageName.isEmpty()) {
+                    name.append('_');
+                    for (int i = 0; i < storageName.length() && name.length() < MAX_TEMP_NAME_LENGTH; i++) {
+                        char c = storageName.charAt(i);
+                        if (Character.isLetterOrDigit(c) || c == '.' || c == '-' || c == '_') {
+                            name.append(c);
+                        } else {
+                            name.append('_');
+                        }
+                    }
+                }
+            }
+            return name.toString();
         }
 
         private void cleanupTempFiles(
                 final File outputFile) {
             outputFile.delete();
-            tempDir.delete();
+            if (tempDir == null) {
+                return;
+            }
+            deleteRecursively(tempDir);
+        }
+
+        private static void deleteRecursively(File file) {
+            if (file == null) {
+                return;
+            }
+            File[] children = file.listFiles();
+            if (children != null) {
+                for (File child : children) {
+                    deleteRecursively(child);
+                }
+            }
+            file.delete();
         }
     }
 }
