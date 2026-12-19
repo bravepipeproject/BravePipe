@@ -40,6 +40,15 @@ public class BraveHlsPreProcessor implements BravePreprocessing {
         final List<String> segmentsUrls = new ArrayList<>();
         final List<MissionRecoveryInfo> missionRecoveryInfos = new ArrayList<>();
         if (segments != null) {
+            final List<HlsParser.MapInfo> maps = new ArrayList<>();
+            for (final HlsParser.Segment segment : segments) {
+                final HlsParser.MapInfo map = segment.getMap();
+                if (map != null && !maps.contains(map)) {
+                    maps.add(map);
+                    segmentsUrls.add(map.getUri().toString());
+                    missionRecoveryInfos.add(mission.recoveryInfo[0]);
+                }
+            }
             for (final HlsParser.Segment segment : segments) {
                 segmentsUrls.add(segment.getUri().toString());
                 // for now have the same RecoveryInfo for every segment

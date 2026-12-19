@@ -16,6 +16,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.List;
 
 import okio.BufferedSink;
@@ -49,18 +50,44 @@ public class BraveFromHlsRemuxer extends Postprocessing {
      */
     static final class SegmentInputStreamProvider implements HlsMediaProcessor.InputStreamProvider {
         final SharpStream[] segmentStreams;
+        private final List<HlsParser.MapInfo> maps;
+        private final int segmentStreamOffset;
+        private int nextMapIndex = 0;
 
-        private SegmentInputStreamProvider(SharpStream[] segmentStreams) {
+        private SegmentInputStreamProvider(SharpStream[] segmentStreams,
+                                           List<HlsParser.Segment> segments) {
             this.segmentStreams = segmentStreams;
+            this.maps = new ArrayList<>();
+            for (HlsParser.Segment segment : segments) {
+                HlsParser.MapInfo map = segment.getMap();
+                if (map != null && !maps.contains(map)) {
+                    maps.add(map);
+                }
+            }
+            this.segmentStreamOffset = maps.size();
         }
 
         @Override
-        public InputStream get(URI uri, int i) throws IOException {
-            if (i < 0 || i >= segmentStreams.length) {
+        public synchronized InputStream get(URI uri, int i) throws IOException {
+            if (i == HlsMediaProcessor.INITIALIZATION_SEGMENT_INDEX) {
+                if (nextMapIndex >= maps.size() || nextMapIndex >= segmentStreams.length) {
+                    throw new IOException("No HLS initialization segment stream for "
+                            + uri);
+                }
+                HlsParser.MapInfo map = maps.get(nextMapIndex);
+                if (map.getUri() != null && !map.getUri().equals(uri)) {
+                    throw new IOException("Unexpected HLS initialization segment URI "
+                            + uri + ", expected " + map.getUri());
+                }
+                SharpStream stream = segmentStreams[nextMapIndex++];
+                return new SharpInputStream(stream);
+            }
+            int sourceIndex = i + segmentStreamOffset;
+            if (i < 0 || sourceIndex >= segmentStreams.length) {
                 throw new IOException("No HLS segment stream for index " + i
                         + " (" + uri + ")");
             }
-            return new SharpInputStream(segmentStreams[i]);
+            return new SharpInputStream(segmentStreams[sourceIndex]);
         }
     }
 
@@ -106,10 +133,13 @@ public class BraveFromHlsRemuxer extends Postprocessing {
             if (!(mission.braveArbitraryData instanceof List<?>)) {
                 throw new IOException("Missing HLS segment data for remuxing");
             }
+            @SuppressWarnings("unchecked") final List<HlsParser.Segment> segments =
+                    (List<HlsParser.Segment>) mission.braveArbitraryData;
             tempDir = createTempDir();
             File remuxedFile = new File(tempDir, "output.mp4");
             try {
-                SegmentInputStreamProvider segmentInputStreamProvider = new SegmentInputStreamProvider(segmentStreams);
+                SegmentInputStreamProvider segmentInputStreamProvider =
+                        new SegmentInputStreamProvider(segmentStreams, segments);
                 HlsMediaProcessor hlsMediaProcessor = new HlsMediaProcessor(null, tempDir.getAbsolutePath(), remuxedFile.getAbsolutePath(),
                         null,
                         null,
@@ -122,7 +152,6 @@ public class BraveFromHlsRemuxer extends Postprocessing {
                         true
                 );
 
-                @SuppressWarnings("unchecked") final List<HlsParser.Segment> segments = (List<HlsParser.Segment>) mission.braveArbitraryData;
                 hlsMediaProcessor.setSegments(segments);
                 hlsMediaProcessor.processSegments(segmentInputStreamProvider);
                 hlsMediaProcessor.finalizeDownload();
