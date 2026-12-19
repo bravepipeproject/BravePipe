@@ -448,7 +448,7 @@ val okHttpVersion: String = libs.versions.okhttp.get()
 // for JavaNetCookieJar see https://github.com/bravepipeproject/BravePipeExtractor/issues/123
 project.dependencies.implementation("com.squareup.okhttp3:okhttp-urlconnection:$okHttpVersion")
 // for hls support on rumble
-project.dependencies.implementation("com.github.evermind-zz:hlsdownloader:1.0.0")
+project.dependencies.implementation("com.github.evermind-zz:hlsdownloader:1.1.0")
 project.dependencies.implementation("com.github.evermind-zz:slimhls-converter:1.0.0")
 // apk upgrade dialog/downloader
 project.dependencies.implementation("com.github.evermind-zz.AppUpdater:app-dialog:1.2.0-1.2.0")
