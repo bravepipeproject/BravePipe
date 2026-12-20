@@ -152,10 +152,23 @@
             android:progress="3" />
     </LinearLayout>
 
-    <org.schabi.newpipe.views.NewPipeTextView
+    <CheckBox
+        android:id="@+id/sponsor_cut_checkbox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_below="@+id/threads_layout"
+        android:layout_marginLeft="20dp"
+        android:layout_marginRight="20dp"
+        android:layout_marginBottom="6dp"
+        android:text="@string/sponsorblock_cut_segments"
+        android:visibility="gone"
+        tools:visibility="visible" />
+
+    <org.schabi.newpipe.views.NewPipeTextView
+        android:id="@+id/streams_support_note"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/sponsor_cut_checkbox"
         android:layout_marginLeft="24dp"
         android:layout_marginRight="24dp"
         android:layout_marginBottom="12dp"

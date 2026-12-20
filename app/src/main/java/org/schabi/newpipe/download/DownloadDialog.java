@@ -48,6 +48,7 @@ import org.schabi.newpipe.error.ErrorInfo;
 import org.schabi.newpipe.error.ErrorUtil;
 import org.schabi.newpipe.error.UserAction;
 import org.schabi.newpipe.extractor.MediaFormat;
+import org.schabi.newpipe.extractor.ServiceList;
 import org.schabi.newpipe.extractor.NewPipe;
 import org.schabi.newpipe.extractor.localization.Localization;
 import org.schabi.newpipe.extractor.stream.AudioStream;
@@ -64,12 +65,17 @@ import org.schabi.newpipe.util.AudioTrackAdapter.AudioTracksWrapper;
 import org.schabi.newpipe.util.FilePickerActivityHelper;
 import org.schabi.newpipe.util.FilenameUtils;
 import org.schabi.newpipe.util.ListHelper;
+import org.schabi.newpipe.util.MuxCutClient;
+import org.schabi.newpipe.util.MuxCutMediaSource;
+import org.schabi.newpipe.util.MuxCutSegment;
+import org.schabi.newpipe.util.MuxCutSegmentSet;
 import org.schabi.newpipe.util.PermissionHelper;
 import org.schabi.newpipe.util.SecondaryStreamHelper;
 import org.schabi.newpipe.util.SimpleOnSeekBarChangeListener;
 import org.schabi.newpipe.util.StreamItemAdapter;
 import org.schabi.newpipe.util.StreamItemAdapter.StreamInfoWrapper;
 import org.schabi.newpipe.util.ThemeHelper;
+import org.schabi.newpipe.util.VideoSegment;
 
 import java.io.File;
 import java.io.IOException;
@@ -82,6 +88,7 @@ import java.util.Optional;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import us.shandian.giga.get.MissionRecoveryInfo;
 import us.shandian.giga.postprocessing.Postprocessing;
+import us.shandian.giga.postprocessing.SponsorCutPostprocessing;
 import us.shandian.giga.service.DownloadManager;
 import us.shandian.giga.service.DownloadManagerService;
 import us.shandian.giga.service.DownloadManagerService.DownloadManagerBinder;
@@ -1126,6 +1133,62 @@ public class DownloadDialog extends BraveDownloadDialog
             );
         }
 
+        if (dialogBinding.sponsorCutCheckbox.isChecked()
+                && currentInfo.getServiceId() == ServiceList.YouTube.getServiceId()) {
+            final VideoSegment[] fetched = braveGetSponsorCutSegments();
+            if (fetched != null && fetched.length > 0) {
+                final ArrayList<SponsorCutPostprocessing.Interval> cuts =
+                        new ArrayList<>(SponsorCutPostprocessing.fromVideoSegments(fetched));
+
+                final String streamKind;
+                if (kind == 'a') {
+                    streamKind = "audio";
+                } else if (secondaryStream == null
+                        && selectedStream instanceof VideoStream
+                        && ((VideoStream) selectedStream).isVideoOnly()) {
+                    streamKind = "video";
+                } else {
+                    streamKind = "both";
+                }
+
+                if (SponsorCutPostprocessing.canEncodePayload(
+                        currentInfo.getId(), streamKind, cuts)) {
+                    psArgs = SponsorCutPostprocessing.createArguments(
+                            psName, psArgs, currentInfo.getId(), streamKind, cuts);
+                    psName = Postprocessing.ALGORITHM_SPONSOR_CUT;
+                }
+            }
+        }
+
+        final boolean isRumble = currentInfo.getUrl() != null
+                && currentInfo.getUrl().contains("rumble.com");
+
+        if (dialogBinding.sponsorCutCheckbox.isChecked() && isRumble) {
+            final VideoSegment[] fetched = braveGetMuxCutSegments();
+            if (fetched != null && fetched.length > 0) {
+                final ArrayList<SponsorCutPostprocessing.Interval> cuts =
+                        new ArrayList<>(SponsorCutPostprocessing.fromVideoSegments(fetched));
+
+                final String streamKind;
+                if (kind == 'a') {
+                    streamKind = "audio";
+                } else if (secondaryStream == null
+                        && selectedStream instanceof VideoStream
+                        && ((VideoStream) selectedStream).isVideoOnly()) {
+                    streamKind = "video";
+                } else {
+                    streamKind = "both";
+                }
+
+                if (SponsorCutPostprocessing.canEncodePayload(
+                        currentInfo.getId(), streamKind, cuts)) {
+                    psArgs = SponsorCutPostprocessing.createArguments(
+                            psName, psArgs, currentInfo.getId(), streamKind, cuts);
+                    psName = Postprocessing.ALGORITHM_SPONSOR_CUT;
+                }
+            }
+        }
+
         braveDownloadStartMissionWrapper(context, urls, storage, kind, threads,
                 currentInfo, psName, psArgs, nearLength, new ArrayList<>(recoveryInfo));
 
@@ -1134,4 +1197,54 @@ public class DownloadDialog extends BraveDownloadDialog
 
         dismiss();
     }
+
+    /**
+     * Fetches approved MuxCut segments for the current Rumble video and converts
+     * them into the same VideoSegment shape used by SponsorCut postprocessing.
+     *
+     * @return the approved MuxCut segments, or {@code null} if unavailable
+     */
+    @Nullable
+    private VideoSegment[] braveGetMuxCutSegments() {
+        if (muxCutSegments != null && muxCutSegments.length > 0) {
+            return muxCutSegments;
+        }
+
+        try {
+            final MuxCutClient client = new MuxCutClient();
+            final MuxCutMediaSource source = client.parseMediaSource(currentInfo.getUrl());
+            if (source == null) {
+                return null;
+            }
+
+            final MuxCutSegmentSet segmentSet = client.fetchBestSegmentSet(
+                    source,
+                    null,
+                    currentInfo.getId()
+            );
+            if (segmentSet == null) {
+                return null;
+            }
+
+            final List<VideoSegment> converted = new ArrayList<>();
+            for (final MuxCutSegment segment : segmentSet.getSegments()) {
+                if (segment.getEndIsOpen() || segment.getEnd() <= segment.getStart()) {
+                    continue;
+                }
+
+                converted.add(new VideoSegment(
+                        Math.round(segment.getStart() * 1000.0),
+                        Math.round(segment.getEnd() * 1000.0),
+                        segment.getCategory()));
+            }
+
+            return converted.isEmpty()
+                    ? null
+                    : converted.toArray(new VideoSegment[0]);
+        } catch (final RuntimeException e) {
+            Log.w(TAG, "MuxCut segment lookup failed", e);
+            return null;
+        }
+    }
+
 }

@@ -42,6 +42,50 @@ public final class SponsorBlockUtils {
     }
 
     @SuppressWarnings("CheckStyle")
+    public static VideoSegment[] getRumbleVideoSegments(final Context context,
+                                                        final StreamInfo streamInfo) {
+        final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        final boolean isSponsorBlockEnabled = prefs.getBoolean(context
+                .getString(R.string.sponsor_block_enable_key), false);
+        if (!isSponsorBlockEnabled) {
+            return null;
+        }
+
+        final String url = streamInfo.getUrl();
+        if (url == null || !url.contains("rumble.com")) {
+            return null;
+        }
+
+        try {
+            final MuxCutClient client = new MuxCutClient();
+            final MuxCutMediaSource source = client.parseMediaSource(url);
+            if (source == null) {
+                return new VideoSegment[0];
+            }
+
+            final MuxCutSegmentSet set = client.fetchBestSegmentSet(
+                    source, null, streamInfo.getId());
+            if (set == null) {
+                return new VideoSegment[0];
+            }
+
+            final ArrayList<VideoSegment> segments = new ArrayList<>();
+            for (final MuxCutSegment segment : set.getSegments()) {
+                if (segment.getEndIsOpen()
+                        || segment.getEnd() <= segment.getStart()) {
+                    continue;
+                }
+                segments.add(new VideoSegment(
+                        Math.round(segment.getStart() * 1000.0),
+                        Math.round(segment.getEnd() * 1000.0),
+                        segment.getCategory()));
+            }
+            return segments.toArray(new VideoSegment[0]);
+        } catch (final Exception e) {
+            return new VideoSegment[0];
+        }
+    }
+
     public static VideoSegment[] getYouTubeVideoSegments(final Context context,
                                                          final StreamInfo streamInfo)
             throws UnsupportedEncodingException {
@@ -334,7 +378,15 @@ public final class SponsorBlockUtils {
         }
 
         for (final VideoSegment segment : segments) {
-            final Integer color = parseSegmentCategory(segment.category, context, prefs);
+            Integer color = parseSegmentCategory(segment.category, context, prefs);
+
+            // MuxCut categories are not guaranteed to match SponsorBlock's names.
+            // For Rumble, fall back to the sponsor category so fetched segments
+            // remain visible on the seekbar.
+            if (color == null && currentItem.getUrl() != null
+                    && currentItem.getUrl().contains("rumble.com")) {
+                color = parseSegmentCategory("sponsor", context, prefs);
+            }
 
             // if null, then this category should not be marked
             if (color == null) {

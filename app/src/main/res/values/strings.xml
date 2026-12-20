@@ -907,6 +907,7 @@
     <string name="api23_requirement_dialog_blogpost">Blogpost</string>
     <string name="sponsorblock_cut_segments">Remove the SponsorBlock segments after download (SponsorCut)</string>
     <string name="sponsor_cut_failed_note">SC failure</string>
+    <string name="sponsor_cut_removed_duration">SponsorCut removed %1$s</string>
 
     <string name="muxcut_settings_category_title">MuxCut</string>
     <string name="muxcut_info_summary">MuxCut provides cut markers for supported providers. It is separate from SponsorBlock.</string>
@@ -918,6 +919,8 @@
     <string name="sponsorblock_checking_segments">Checking SponsorBlock…</string>
     <string name="muxcut_checking_segments">Checking MuxCut…</string>
     <string name="segments_found">%1$d segments</string>
+    <string name="segment_fetching_with_dots">%1$s%2$s</string>
+    <string name="segment_cut_with_reason">%1$s\n%2$s</string>
     <string name="sponsorblock_found_segments">SponsorBlock found %1$d segments</string>
     <string name="muxcut_found_segments">MuxCut found %1$d segments</string>
     <string name="muxcut_zero_segments">0 segments</string>
