@@ -54,14 +54,13 @@ public final class SponsorBlockUtils {
             return null;
         }
 
-        final String apiUrl = prefs.getString(context
-                .getString(R.string.sponsor_block_api_url_key), null);
-
-        if (streamInfo.getServiceId() != ServiceList.YouTube.getServiceId()
-                || apiUrl == null
-                || apiUrl.isEmpty()) {
+        if (streamInfo.getServiceId() != ServiceList.YouTube.getServiceId()) {
             return null;
         }
+
+        final String apiUrl = SponsorBlockApiUrl.normalize(
+                prefs.getString(context.getString(R.string.sponsor_block_api_url_key), null),
+                context.getString(R.string.sponsor_block_default_api_url));
 
         final boolean includeSponsorCategory = prefs.getBoolean(context
                 .getString(R.string.sponsor_block_category_sponsor_key), false);
@@ -124,8 +123,10 @@ public final class SponsorBlockUtils {
         final String params = "skipSegments/" + videoIdHash.substring(0, 4)
                 + "?categories=" + categoryParams;
 
-        final VideoSegment[] alreadyFetchedVideoSegments = videoSegmentsCache.get(params);
-        if (alreadyFetchedVideoSegments != null) {
+        final String cacheKey = SponsorBlockApiUrl.requestUrl(apiUrl, params);
+        final VideoSegment[] alreadyFetchedVideoSegments = videoSegmentsCache.get(cacheKey);
+        if (alreadyFetchedVideoSegments != null
+                && alreadyFetchedVideoSegments.length > 0) {
             return alreadyFetchedVideoSegments;
         }
 
@@ -185,7 +186,9 @@ public final class SponsorBlockUtils {
             }
         }
         final VideoSegment[] segments = result.toArray(new VideoSegment[0]);
-        videoSegmentsCache.put(params, segments);
+        if (segments.length > 0) {
+            videoSegmentsCache.put(cacheKey, segments);
+        }
         return segments;
     }
 

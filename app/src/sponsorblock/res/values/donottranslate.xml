@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sponsor_block_default_api_url" translatable="false">https://sponsor.ajay.app/api/</string>
+</resources>

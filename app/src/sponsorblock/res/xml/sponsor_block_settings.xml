@@ -21,6 +21,7 @@
 
         <org.schabi.newpipe.settings.custom.SponsorBlockApiUrlPreference
             app:iconSpaceReserved="false"
+            android:defaultValue="@string/sponsor_block_default_api_url"
             android:key="@string/sponsor_block_api_url_key"
             android:summary="@string/sponsor_block_api_url_summary"
             android:title="@string/sponsor_block_api_url_title"/>
