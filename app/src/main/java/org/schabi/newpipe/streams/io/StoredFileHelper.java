@@ -207,6 +207,10 @@ public class StoredFileHelper implements Serializable {
      *
      * @return {@code true} for Java I/O API, otherwise, {@code false} for Storage Access Framework
      */
+    public Context getContext() {
+        return context;
+    }
+
     public boolean isDirect() {
         assertValid();
 

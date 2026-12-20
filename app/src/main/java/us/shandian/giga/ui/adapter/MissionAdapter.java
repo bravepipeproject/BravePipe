@@ -271,6 +271,10 @@ public class MissionAdapter extends BraveMissionAdapter implements Handler.Callb
             h.progress.setProgress(progress);
         }
 
+        if (mission.sponsorCutFailed && !hasError) {
+            h.status.append(" · " + mContext.getString(R.string.sponsor_cut_failed_note));
+        }
+
         @StringRes int state;
         String sizeStr = Utility.formatBytes(length).concat("  ");
 
