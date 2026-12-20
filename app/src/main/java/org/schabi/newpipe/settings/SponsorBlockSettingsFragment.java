@@ -30,6 +30,15 @@ public class SponsorBlockSettingsFragment extends BasePreferenceFragment {
             return true;
         });
 
+        final Preference muxCutWebsitePreference =
+                findPreference(getString(R.string.muxcut_website_key));
+        muxCutWebsitePreference.setOnPreferenceClickListener((Preference p) -> {
+            final Intent i = new Intent(Intent.ACTION_VIEW,
+                    Uri.parse(getString(R.string.muxcut_website_url)));
+            startActivity(i);
+            return true;
+        });
+
         final Preference sponsorBlockPrivacyPreference =
                 findPreference(getString(R.string.sponsor_block_privacy_key));
         sponsorBlockPrivacyPreference.setOnPreferenceClickListener((Preference p) -> {

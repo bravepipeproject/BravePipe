@@ -905,4 +905,22 @@
     <string name="api23_requirement_dialog_title">NewPipe is dropping support for Android 5</string>
     <string name="api23_requirement_dialog_message">Unfortunately NewPipe depends on a few libraries that dropped support for Android 5.0 and 5.1. The next NewPipe release will therefore only work on devices with Android 6 or higher, sadly. Read more in the blogpost.</string>
     <string name="api23_requirement_dialog_blogpost">Blogpost</string>
+    <string name="sponsorblock_cut_segments">Remove the SponsorBlock segments after download (SponsorCut)</string>
+    <string name="sponsor_cut_failed_note">SC failure</string>
+
+    <string name="muxcut_settings_category_title">MuxCut</string>
+    <string name="muxcut_info_summary">MuxCut provides cut markers for supported providers. It is separate from SponsorBlock.</string>
+    <string name="muxcut_website_title">Visit the MuxCut family web-page</string>
+    <string name="muxcut_website_summary">Learn more about the MuxCut product family.</string>
+    <string name="muxcut_api_url_title">MuxCut API URL</string>
+    <string name="muxcut_api_url_summary">Base URL used for MuxCut requests</string>
+    <string name="muxcut_cut_segments">Remove the MuxCut segments after download (SponsorCut)</string>
+    <string name="sponsorblock_checking_segments">Checking SponsorBlock…</string>
+    <string name="muxcut_checking_segments">Checking MuxCut…</string>
+    <string name="segments_found">%1$d segments</string>
+    <string name="sponsorblock_found_segments">SponsorBlock found %1$d segments</string>
+    <string name="muxcut_found_segments">MuxCut found %1$d segments</string>
+    <string name="muxcut_zero_segments">0 segments</string>
+    <string name="muxcut_fetching_segments">Fetching MuxCut entry</string>
+    <string name="sponsorblock_fetching_segments">Fetching SponsorBlock segments</string>
 </resources>

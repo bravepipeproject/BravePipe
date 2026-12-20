@@ -56,4 +56,25 @@
             android:summary="@string/sponsor_block_clear_whitelist_summary"
             android:title="@string/sponsor_block_clear_whitelist_title"/>
     </PreferenceCategory>
+
+    <PreferenceCategory
+        android:layout="@layout/settings_category_header_layout"
+        app:iconSpaceReserved="false"
+        android:title="@string/muxcut_settings_category_title">
+
+        <Preference
+            app:iconSpaceReserved="false"
+            android:key="@string/muxcut_website_key"
+            android:summary="@string/muxcut_website_summary"
+            android:title="@string/muxcut_website_title"/>
+
+        <EditTextPreference
+            android:defaultValue="@string/muxcut_default_api_url"
+            android:dialogTitle="@string/muxcut_api_url_title"
+            app:iconSpaceReserved="false"
+            android:key="@string/muxcut_api_url_key"
+            android:summary="@string/muxcut_info_summary"
+            android:title="@string/muxcut_api_url_title"/>
+
+    </PreferenceCategory>
 </PreferenceScreen>
