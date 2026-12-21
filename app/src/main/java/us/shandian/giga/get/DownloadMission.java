@@ -280,7 +280,12 @@ public class DownloadMission extends Mission {
 
 
     private void notify(int what) {
-        mHandler.obtainMessage(what, this).sendToTarget();
+        final Handler handler = mHandler;
+        if (handler == null) {
+            // the mission is not started yet, e.g. when the HLS preprocessing failed
+            return;
+        }
+        handler.obtainMessage(what, this).sendToTarget();
     }
 
     synchronized void notifyProgress(long deltaLen) {
