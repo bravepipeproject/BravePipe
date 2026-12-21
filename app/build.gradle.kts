@@ -541,5 +541,11 @@ fun braveLegacyFlavorLastWorkingMinSdk19Libraries(resolutionStrategy: Resolution
         substitute(module("androidx.webkit:webkit"))
             .using(module("androidx.webkit:webkit:${webkit_last_android_sdk19_version}"))
             .because("we need Sdk 19 support")
+
+        // replaces the 1.0.0 version that picasso pulls
+        val exifinterface_last_android_sdk19_version = "1.3.7"
+        substitute(module("androidx.exifinterface:exifinterface"))
+            .using(module("androidx.exifinterface:exifinterface:${exifinterface_last_android_sdk19_version}"))
+            .because("we need Sdk 19 support")
     }
 }
