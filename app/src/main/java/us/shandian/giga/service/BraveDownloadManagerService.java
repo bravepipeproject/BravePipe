@@ -1,6 +1,7 @@
 package us.shandian.giga.service;
 
 import android.app.Service;
+import android.util.Log;
 
 import us.shandian.giga.preprocessing.BraveHlsPreProcessor;
 import us.shandian.giga.preprocessing.BravePreprocessing;
@@ -19,6 +20,7 @@ public abstract class BraveDownloadManagerService extends Service {
                 preProcessor.modifyMission(mission);
                 mManager.startMission(mission);
             } catch (RuntimeException e) {
+                Log.e("BraveDownloadManagerService", "HLS preprocessing failed", e);
                 // notifyError(Exception) is package private in DownloadMission
                 mission.notifyError(DownloadMission.ERROR_UNKNOWN_EXCEPTION, e);
             }
