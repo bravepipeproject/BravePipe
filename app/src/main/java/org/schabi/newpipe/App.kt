@@ -133,7 +133,11 @@ open class App :
         .allowRgb565(getSystemService<ActivityManager>()!!.isLowRamDevice)
         .crossfade(true)
         .components {
-            add(OkHttpNetworkFetcherFactory(callFactory = DownloaderImpl.getInstance().client))
+            // always resolve the current downloader client, so re-initialized
+            // interceptors are used without recreating the image loader
+            add(OkHttpNetworkFetcherFactory(callFactory = { request ->
+                DownloaderImpl.getInstance().client.newCall(request)
+            }))
         }.build()
 
     protected open fun getDownloader(): Downloader {
