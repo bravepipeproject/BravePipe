@@ -13,6 +13,11 @@ object SingletonImageLoader {
         return ImageLoader.Builder(context).build()
     }
 
+    @JvmStatic
+    fun reset() {
+        coil3.bravePipeLegacy.PicassoHelper.reInit()
+    }
+
     fun Factory(context: Context): Factory {
         return object : Factory {
             override fun newImageLoader(context: Context): ImageLoader {

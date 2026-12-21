@@ -1,6 +1,8 @@
 package org.schabi.newpipe;
 
 import android.content.Context;
+
+import coil3.SingletonImageLoader;
 import android.content.SharedPreferences;
 
 import org.schabi.newpipe.brave.feature.challenge.BraveCfChallenge403Interceptor;
@@ -178,6 +180,8 @@ public final class BraveDownloaderImplUtils {
                     context.getString(R.string.enable_return_youtube_dislike_key))) {
 
                 DownloaderImpl.getInstance().reInitInterceptors();
+                // drop the image loader so it picks up the rebuilt client
+                SingletonImageLoader.reset();
             }
         }
 
