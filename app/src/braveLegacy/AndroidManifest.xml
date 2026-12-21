@@ -4,4 +4,6 @@
 
     <!-- needed for ACRA on Android API < 21-->
     <uses-permission android:name="android.permission.GET_TASKS" />
+
+    <application android:networkSecurityConfig="@xml/network_security_config" />
 </manifest>
