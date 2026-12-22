@@ -86,8 +86,14 @@ public class BraveTrustManagerFactoryHelper {
             throws KeyStoreException, CertificateException,
             IOException, NoSuchAlgorithmException {
 
-        final List<String> rawCertFiles = Arrays.asList("ca_digicert_global_g2",
-                "ca_lets_encrypt_root" /*, "ca_lets_encrypt"*/);
+        final List<String> rawCertFiles = Arrays.asList(
+                "ca_digicert_global_g2",
+                "ca_digicert_global_root_g3", // Rumble (DigiCert G5 ECC chain)
+                "ca_usertrust_rsa_root", // Bitchute media hosts (Sectigo R46 chain)
+                "ca_lets_encrypt_root", // Let's Encrypt ISRG Root X1
+                "ca_lets_encrypt_root_x2", // media.ccc.de (ISRG Root X2 chain)
+                "ca_lets_encrypt_root_yr" // Rumble CDN images (ISRG Root YR chain)
+        );
         final KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
         keyStore.load(null, null);
         for (final String rawCertFile : rawCertFiles) {

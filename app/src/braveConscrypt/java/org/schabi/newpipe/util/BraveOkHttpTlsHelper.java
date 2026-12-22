@@ -25,7 +25,9 @@ public final class BraveOkHttpTlsHelper {
     }
 
     /**
-     * Enable TLS 1.3 and 1.2 on Android Kitkat. This function is mostly taken
+     * Enable TLS 1.3 and 1.2 below Android 7.0 (API 24), where the
+     * network security config does not exist yet and the frozen system
+     * trust store misses newer roots. This function is mostly taken
      * from the documentation of OkHttpClient.Builder.sslSocketFactory(_,_).
      *
      * The keystore part is inspired by https://stackoverflow.com/a/65395783/4116659
@@ -38,7 +40,7 @@ public final class BraveOkHttpTlsHelper {
      * @return the same builder that was supplied. So the method can be chained.
      */
     public static OkHttpClient.Builder enableModernTLS(final OkHttpClient.Builder builder) {
-        if (Build.VERSION.SDK_INT == Build.VERSION_CODES.KITKAT) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
             try {
 
                 final BraveTLSSocketFactory sslSocketFactory = BraveTLSSocketFactory.getInstance();

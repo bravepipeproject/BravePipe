@@ -11,6 +11,7 @@ import org.schabi.newpipe.extractor.downloader.Downloader;
 import org.schabi.newpipe.extractor.downloader.Request;
 import org.schabi.newpipe.extractor.downloader.Response;
 import org.schabi.newpipe.extractor.exceptions.ReCaptchaException;
+import org.schabi.newpipe.util.BraveOkHttpTlsHelper;
 import org.schabi.newpipe.util.InfoCache;
 
 import java.io.IOException;
@@ -50,6 +51,7 @@ public final class DownloaderImpl extends Downloader {
         final OkHttpClient.Builder theBuilder =
                 builder != null ? builder : client.newBuilder();
         theBuilder.readTimeout(30, TimeUnit.SECONDS);
+        BraveOkHttpTlsHelper.enableModernTLS(theBuilder);
 //                .cache(new Cache(new File(context.getExternalCacheDir(), "okhttp"),
 //                        16 * 1024 * 1024))
         BraveDownloaderImplUtils.addOrRemoveInterceptors(theBuilder);
