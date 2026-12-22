@@ -1,0 +1,5 @@
+# Generated reports are local artifacts only; see ../README-reports.md
+*
+!.gitignore
+!legacy-manual-apply-report-20261218-003258.md
+!legacy-translation-apply-report-20261218-183452.md
