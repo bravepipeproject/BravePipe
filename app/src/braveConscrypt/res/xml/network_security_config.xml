@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Lets the platform trust manager (which Conscrypt delegates to) also trust the
+  CAs bundled with the app. The system trust store of old devices is frozen and
+  misses newer roots. This file is used on Android 7+ only; older versions ignore
+  the network security config.
+-->
+<network-security-config>
+    <base-config>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/ca_digicert_global_g2" />
+            <certificates src="@raw/ca_digicert_global_root_g3" />
+            <certificates src="@raw/ca_usertrust_rsa_root" />
+            <certificates src="@raw/ca_lets_encrypt_root" />
+            <certificates src="@raw/ca_lets_encrypt_root_x2" />
+            <certificates src="@raw/ca_lets_encrypt_root_yr" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
