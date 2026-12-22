@@ -17,6 +17,7 @@ object BraveTaskNames {
 
     /* replace the strings and crashreport mail, update api and signature */
     const val REPLACE_NEWPIPE_STRINGS = "z_taskReplaceNewPipeStringsXml"
+    const val REPLACE_NEWPIPE_SHARED_STRINGS = "z_taskReplaceNewPipeSharedStringsXml"
     const val REPLACE_NEWPIPE_MAIL_AND_API_AND_SIGNATURE =
         "z_taskReplaceNewPipeMailandJsonandSignature"
 
@@ -26,6 +27,7 @@ object BraveTaskNames {
     /* tasks to test a single feature. This features are all called either in
      * BRAVIFY or UNPREPARE_LEGACY_FLAVOR or PREPARE_LEGACY_FLAVOR */
     const val TEST_REPLACE_NEWPIPE_STRINGS = "testReplaceNewPipeStrings"
+    const val TEST_REPLACE_NEWPIPE_SHARED_STRINGS = "testReplaceNewPipeSharedStrings"
     const val TEST_LEGACY_FLAVOR_DRAWABLE_NIGHT_XMLS_CREATE =
         "testLegacyFlavorDrawableNightXmlsCreate"
     const val TEST_LEGACY_FLAVOR_DRAWABLE_NIGHT_XMLS_REMOVE =

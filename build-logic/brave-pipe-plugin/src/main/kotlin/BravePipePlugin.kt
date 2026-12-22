@@ -7,6 +7,7 @@ import org.gradle.kotlin.dsl.register
  *
  * It has the following features:
  * - BravePipe (all flavors): rename NewPipe to BravePipe for res/.../strings.xml
+ *   and for shared/src/commonMain/composeResources/.../strings.xml
  * - BravePipe (all flavors): change support email address, update json update URL,
  *   adjust the apk signature
  *
@@ -25,6 +26,7 @@ class BravePipePlugin : Plugin<Project> {
 
             dependsOn(
                 BraveTaskNames.REPLACE_NEWPIPE_STRINGS,
+                BraveTaskNames.REPLACE_NEWPIPE_SHARED_STRINGS,
                 BraveTaskNames.REPLACE_NEWPIPE_MAIL_AND_API_AND_SIGNATURE
             )
         }
@@ -34,6 +36,16 @@ class BravePipePlugin : Plugin<Project> {
             description = "Replaces 'NewPipe' with 'BravePipe' in strings.xml files"
 
             sourceDir.set(project.layout.projectDirectory.dir("src/main/res"))
+            outputDir.set(project.layout.buildDirectory.dir("none"))
+            replaceInPlace.set(true) // if true outputDir will be ignored
+            dryRun.set(false)
+        }
+
+        project.tasks.register<ReplaceStringsTask>(BraveTaskNames.REPLACE_NEWPIPE_SHARED_STRINGS) {
+            group = "brave"
+            description = "Replaces 'NewPipe' with 'BravePipe' in shared strings.xml files"
+
+            sourceDir.set(project.layout.projectDirectory.dir("../shared/src/commonMain/composeResources"))
             outputDir.set(project.layout.buildDirectory.dir("none"))
             replaceInPlace.set(true) // if true outputDir will be ignored
             dryRun.set(false)
@@ -54,6 +66,16 @@ class BravePipePlugin : Plugin<Project> {
 
             sourceDir.set(project.layout.projectDirectory.dir("src/main/res"))
             outputDir.set(project.layout.buildDirectory.dir("tmp/test_strings_replaced"))
+            replaceInPlace.set(false) // if false outputDir will be used
+            dryRun.set(false)
+        }
+
+        project.tasks.register<ReplaceStringsTask>(BraveTaskNames.TEST_REPLACE_NEWPIPE_SHARED_STRINGS) {
+            group = "braveTest"
+            description = "Tests replacing 'NewPipe' with 'BravePipe' in shared strings.xml files"
+
+            sourceDir.set(project.layout.projectDirectory.dir("../shared/src/commonMain/composeResources"))
+            outputDir.set(project.layout.buildDirectory.dir("tmp/test_shared_strings_replaced"))
             replaceInPlace.set(false) // if false outputDir will be used
             dryRun.set(false)
         }
