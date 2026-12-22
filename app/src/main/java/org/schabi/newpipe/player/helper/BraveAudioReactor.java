@@ -17,8 +17,8 @@ public class BraveAudioReactor {
 
     private final Context context;
 
-    public static final float MAX_INTERNAL_VOLUME = 1.0f;
-    public static final float MIN_INTERNAL_VOLUME = 0.0f;
+    private static final float MAX_INTERNAL_VOLUME = 1.0f;
+    private static final float MIN_INTERNAL_VOLUME = 0.0f;
     private float braveStoreInternalVolume; // store current internal volume
 
     public BraveAudioReactor(@NonNull final Context context,
@@ -58,7 +58,7 @@ public class BraveAudioReactor {
         braveStoreInternalVolume = getInternalVolume();
     }
 
-    public float braveGetSavedInternalVolume() {
+    private float braveGetSavedInternalVolume() {
         return braveStoreInternalVolume;
     }
 
