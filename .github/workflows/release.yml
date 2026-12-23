@@ -267,6 +267,7 @@ jobs:
         shell: bash
         env:
           SOURCE_TAG: ${{ github.ref_name }}
+          LEGACY_TAG: ${{ needs.build-modern.outputs.legacy_tag }}
         run: |
           mkdir -p release
           BRAVE_APK="$(find artifacts/brave -maxdepth 1 -type f -name '*.apk' | head -n 1)"
@@ -276,14 +277,14 @@ jobs:
 
           RENAMED_APK="${GITHUB_WORKSPACE}/release/BravePipe_${SOURCE_TAG}.apk"
           RENAMED_APK_CONSCRYPT="${GITHUB_WORKSPACE}/release/BravePipe_conscrypt_${SOURCE_TAG}.apk"
-          RENAMED_APK_LEGACY="${GITHUB_WORKSPACE}/release/BravePipe_legacy_${SOURCE_TAG}.apk"
+          RENAMED_APK_LEGACY="${GITHUB_WORKSPACE}/release/BravePipe_legacy_${LEGACY_TAG}.apk"
 
           cp "${BRAVE_APK}" "${RENAMED_APK}"
           cp "${CONSCRYPT_APK}" "${RENAMED_APK_CONSCRYPT}"
           cp "${LEGACY_APK}" "${RENAMED_APK_LEGACY}"
           (cd "${GITHUB_WORKSPACE}/release" && sha256sum "BravePipe_${SOURCE_TAG}.apk" > "BravePipe_${SOURCE_TAG}.apk.sha256")
           (cd "${GITHUB_WORKSPACE}/release" && sha256sum "BravePipe_conscrypt_${SOURCE_TAG}.apk" > "BravePipe_conscrypt_${SOURCE_TAG}.apk.sha256")
-          (cd "${GITHUB_WORKSPACE}/release" && sha256sum "BravePipe_legacy_${SOURCE_TAG}.apk" > "BravePipe_legacy_${SOURCE_TAG}.apk.sha256")
+          (cd "${GITHUB_WORKSPACE}/release" && sha256sum "BravePipe_legacy_${LEGACY_TAG}.apk" > "BravePipe_legacy_${LEGACY_TAG}.apk.sha256")
 
           {
             echo "RENAMED_APK=${RENAMED_APK}"

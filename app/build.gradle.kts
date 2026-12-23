@@ -163,7 +163,7 @@ configure<ApplicationExtension> {
             }
         }
 
-        create("braveLegacy") {
+        create("braveLegacy") { // flavor never builds here, switch to legacy branch
             dimension = "default"
             applicationId = "com.github.bravenewpipe.kitkat"
             resValue("string", "app_name", "BravePipe Kitkat")

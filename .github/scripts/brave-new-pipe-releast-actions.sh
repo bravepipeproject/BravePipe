@@ -182,7 +182,7 @@ AAPT=$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/aapt
 URL_PREFIX="https://github.com/${GITHUB_USER}/${RELEASE_REPO}/releases/download/${TAG}"
 URL="$URL_PREFIX/BravePipe_${TAG}.apk"
 URL_CONSCRYPT="$URL_PREFIX/BravePipe_conscrypt_${TAG}.apk"
-URL_LEGACY="$URL_PREFIX/BravePipe_legacy_${TAG}.apk"
+URL_LEGACY="$URL_PREFIX/BravePipe_legacy_v${LEGACY_VERSION_NAME}.apk"
 VERSION_NAME=${TAG#v}
 VERSION_CODE="$($AAPT d badging $APK_FILE | grep -Po "(?<=\sversionCode=')([0-9.-]+)")"
 
