@@ -67,6 +67,14 @@ public class DownloadMission extends Mission {
     public static final int ERROR_RESOURCE_GONE = 1013;
     public static final int ERROR_HTTP_NO_CONTENT = 204;
     static final int ERROR_HTTP_FORBIDDEN = 403;
+
+    // BravePipe addition: YouTube signed download URLs can expire mid-transfer
+    // and return HTTP 401 Unauthorized. PipePipe handles 401 alongside 403 so
+    // DownloadRunnable can refresh the URL and resume instead of treating the
+    // response as fatal. Without this, large downloads can stop partway and a
+    // later resume may write at a stale offset, producing corrupt MP4s with
+    // invalid H.264 NAL units or an unplayable tail.
+    static final int ERROR_HTTP_AUTH = 401;
     static final int ERROR_HTTP_METHOD_NOT_ALLOWED = 405;
 
     /**
