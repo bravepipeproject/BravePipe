@@ -9,11 +9,6 @@ if [[ $# -lt 2 ]]; then
   exit 1
 fi
 
-if [[ -z "$GITHUB_SUPER_TOKEN" ]]; then
-  echo "This script needs a GitHub personal access token."
-  exit 1
-fi
-
 TAG=$1
 APK_FILE=$2
 CHANGE_LOG_FILE=$3 # optional
@@ -30,9 +25,18 @@ if [[ "$TAG" == "latest" ]]; then
   PRERELEASE="true"
 fi
 
+# Only the real bravepipeproject/BravePipe repo may push to bnp-r-mgr.
+# Any other repository (e.g. testwiese) runs in dry-run mode: api/data.json
+# is generated and printed to stdout for inspection, but nothing is pushed.
+DRY_RUN=false
 if [[ "$GITHUB_REPOSITORY" != "${GITHUB_USER}/${RELEASE_REPO}" ]]; then
-  echo "This mirror script is only meant to be run from ${GITHUB_USER}/${RELEASE_REPO}, not ${GITHUB_REPOSITORY}. Nothing to do here."
-  exit 0
+  DRY_RUN=true
+  echo "Dry run: ${GITHUB_REPOSITORY} is not ${GITHUB_USER}/${RELEASE_REPO}; generating api/data.json for inspection only, nothing will be pushed."
+fi
+
+if [[ "$DRY_RUN" != "true" && -z "$GITHUB_SUPER_TOKEN" ]]; then
+  echo "This script needs a GitHub personal access token."
+  exit 1
 fi
 
 create_tagged_release() {
@@ -146,10 +150,23 @@ create_json_file_and_create_tagged_release() {
     local L_URL_ALTERNATIVE_LEGACY="$4"
     # checkout json release file repo
     rm -rf "/tmp/${BNP_R_MGR_REPO}"
-    git clone --branch "${L_BRANCH}" "https://${GITHUB_USER}:${GITHUB_SUPER_TOKEN}@github.com/${GITHUB_USER}/${BNP_R_MGR_REPO}.git" /tmp/${BNP_R_MGR_REPO}
+    if [[ "$DRY_RUN" == "true" ]]; then
+        git clone --branch "${L_BRANCH}" "https://github.com/${GITHUB_USER}/${BNP_R_MGR_REPO}.git" /tmp/${BNP_R_MGR_REPO}
+    else
+        git clone --branch "${L_BRANCH}" "https://${GITHUB_USER}:${GITHUB_SUPER_TOKEN}@github.com/${GITHUB_USER}/${BNP_R_MGR_REPO}.git" /tmp/${BNP_R_MGR_REPO}
+    fi
     # update version{code,name} and download url
     updateJsonFile "$L_URL_STABLE" "$L_URL_ALTERNATIVE" "$L_URL_ALTERNATIVE_LEGACY" > "$TEMPFILE"
     mv $TEMPFILE $JSON_FILE
+
+    echo "---- generated api/data.json ----"
+    cat "$JSON_FILE"
+    echo "---- end api/data.json ----"
+
+    if [[ "$DRY_RUN" == "true" ]]; then
+        echo "Dry run: skipping commit/push/tag in ${BNP_R_MGR_REPO}."
+        return 0
+    fi
 
     create_tagged_release "$BNP_R_MGR_REPO" "$L_BRANCH" "\"version\": \"$VERSION_NAME\""
 }
