@@ -35,7 +35,10 @@ kotlin {
     compilerOptions {
         // TODO: Drop annotation default target when it is stable
         freeCompilerArgs.addAll(
-            "-Xannotation-default-target=param-property"
+            "-Xannotation-default-target=param-property",
+            // BravePipeExtractor and its kotlin-stdlib are built with a newer
+            // Kotlin version; the legacy 2.3 compiler must accept their metadata.
+            "-Xskip-metadata-version-check"
         )
     }
 }
@@ -51,8 +54,11 @@ configure<ApplicationExtension> {
         targetSdk = 35
 
         versionCode = System.getProperty("versionCodeOverride")?.toInt() ?: 1013
-
-        versionName = "0.28.8"
+        // Local legacy builds are flagged "unofficial": this branch no longer
+        // tracks upstream releases (cherry-picks only), so upstream's version
+        // here would be misleading. Release builds override versionName anyway
+        // (see braveVersionNameOverride below), so they stay unaffected.
+        versionName = "unofficial"
         System.getProperty("versionNameSuffix")?.let { versionNameSuffix = it }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -100,10 +106,10 @@ configure<ApplicationExtension> {
         // the amount of trailing zeros depends on the amount of digits the
         // defaultConfig.versionCode has -> we just prepend our increasing
         // versionCode before those zeros.
-        val braveVersionCode = 580000
+        val braveVersionCode = 600000
         // -> our versionName will be added as suffix to defaultConfig.versionName
         // We use major.minor.patch
-        val braveVersionName = "2.8.2"
+        val braveVersionName = "2.8.4"
 
         create("sponsorblock") { // only for strings of sponsorblock stuff
             dimension = "default"
@@ -156,7 +162,7 @@ configure<ApplicationExtension> {
         create("braveLegacy") {
             dimension = "default"
             applicationId = "com.github.bravenewpipe.kitkat"
-            resValue("string", "app_name", "BravePipe Kitkat")
+            resValue("string", "app_name", "BravePipe Legacy")
             versionCode = braveVersionCodeOverride
                 ?: defaultConfig.versionCode!! + braveVersionCode
             versionName = braveVersionNameOverride
@@ -425,7 +431,7 @@ project.dependencies.implementation("com.squareup.okhttp3:okhttp-urlconnection:$
 // this is just a placeholder the actual version will be set below.
 project.dependencies.implementation("com.github.evermind-zz.okhttp3:okhttp-brotli:3.12.13.1-unofficial")
 // for hls support on rumble
-project.dependencies.implementation("com.github.evermind-zz:hlsdownloader:1.1.0")
+project.dependencies.implementation("com.github.evermind-zz:hlsdownloader:2.0.0")
 project.dependencies.implementation("com.github.evermind-zz:slimhls-converter:1.0.0")
 // apk upgrade dialog/downloader
 project.dependencies.implementation("com.github.evermind-zz.AppUpdater:app-dialog:1.2.0-1.2.0")
@@ -433,7 +439,7 @@ project.dependencies.implementation("com.github.evermind-zz.AppUpdater:app-updat
 // the eventbus
 project.dependencies.implementation("org.greenrobot:eventbus:3.3.1")
 // the BravePipeExtractor
-project.dependencies.implementation("com.github.bravepipeproject:extractor:v0.26.3-2.3.6")
+project.dependencies.implementation("com.github.bravepipeproject:extractor:v0.27.2-2.3.8")
 // the LogcatToolkit
 project.dependencies.implementation("com.github.evermind-zz:logcat-toolkit:1.0.0")
 // cf challenge helper
