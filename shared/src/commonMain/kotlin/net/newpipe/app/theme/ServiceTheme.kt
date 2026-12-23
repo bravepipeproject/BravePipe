@@ -68,6 +68,26 @@ val bandCampDarkScheme = darkColorScheme(
     onPrimaryContainer = Color(0xFFFFFFFF)
 )
 
+val bitChuteLightScheme = lightColorScheme(
+    primaryContainer = Color(0xFFEC4036),
+    onPrimaryContainer = Color(0xFFFFFFFF)
+)
+
+val bitChuteDarkScheme = darkColorScheme(
+    primaryContainer = Color(0xFF972721),
+    onPrimaryContainer = Color(0xFFFFFFFF)
+)
+
+val rumbleLightScheme = lightColorScheme(
+    primaryContainer = Color(0xFF73CA1D),
+    onPrimaryContainer = Color(0xFFFFFFFF)
+)
+
+val rumbleDarkScheme = darkColorScheme(
+    primaryContainer = Color(0xFF36620B),
+    onPrimaryContainer = Color(0xFFFFFFFF)
+)
+
 /**
  * Supported services in the NewPipe app and minor information about them for UI decisions.
  * @property serviceId ID of the service as defined in NewPipeExtractor
@@ -112,6 +132,18 @@ enum class Service(
         serviceName = "Bandcamp",
         lightScheme = bandCampLightScheme,
         darkScheme = bandCampDarkScheme
+    ),
+    BITCHUTE(
+        serviceId = 5,
+        serviceName = "BitChute",
+        lightScheme = bitChuteLightScheme,
+        darkScheme = bitChuteDarkScheme
+    ),
+    RUMBLE(
+        serviceId = 6,
+        serviceName = "Rumble",
+        lightScheme = rumbleLightScheme,
+        darkScheme = rumbleDarkScheme
     )
 }
 
@@ -125,7 +157,7 @@ fun currentService(settings: Settings = koinInject()): Service {
             KEY_STREAMING_SERVICE,
             Service.YOUTUBE.serviceName
         )
-    }!!
+    } ?: Service.YOUTUBE
 }
 
 /**
