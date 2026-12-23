@@ -31,4 +31,6 @@
 
     <string name="muxcut_default_api_url" translatable="false">https://megacut-web.onrender.com/api/</string>
     <string name="muxcut_website_url" translatable="false">https://megacut-web.onrender.com/</string>
+    <string name="sponsor_cut_accurate_cutting_key" translatable="false">sponsor_cut_accurate_cutting</string>
+    <string name="sponsor_cut_fdroid_url" translatable="false">https://f-droid.org/en/packages/com.sponsorcut/</string>
 </resources>

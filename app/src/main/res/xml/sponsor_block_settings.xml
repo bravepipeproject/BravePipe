@@ -76,5 +76,10 @@
             android:summary="@string/muxcut_info_summary"
             android:title="@string/muxcut_api_url_title"/>
 
+        <Preference
+            app:iconSpaceReserved="false"
+            android:key="@string/sponsor_cut_accurate_cutting_key"
+            android:summary="@string/sponsor_cut_accurate_cutting_summary"
+            android:title="@string/sponsor_cut_accurate_cutting_title"/>
     </PreferenceCategory>
 </PreferenceScreen>

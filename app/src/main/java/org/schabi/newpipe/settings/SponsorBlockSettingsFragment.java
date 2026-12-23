@@ -39,6 +39,24 @@ public class SponsorBlockSettingsFragment extends BasePreferenceFragment {
             return true;
         });
 
+        final Preference accurateCuttingPreference =
+                findPreference(getString(R.string.sponsor_cut_accurate_cutting_key));
+        accurateCuttingPreference.setOnPreferenceClickListener((Preference p) -> {
+            new AlertDialog.Builder(p.getContext())
+                    .setTitle(R.string.sponsor_cut_accurate_cutting_title)
+                    .setMessage(R.string.sponsor_cut_accurate_cutting_message)
+                    .setPositiveButton(R.string.sponsor_cut_open_fdroid, (dialog, which) -> {
+                        final Intent i = new Intent(Intent.ACTION_VIEW,
+                                Uri.parse(getString(R.string.sponsor_cut_fdroid_url)));
+                        startActivity(i);
+                    })
+                    .setNegativeButton(R.string.no, (dialog, which) -> {
+                        dialog.dismiss();
+                    })
+                    .show();
+            return true;
+        });
+
         final Preference sponsorBlockPrivacyPreference =
                 findPreference(getString(R.string.sponsor_block_privacy_key));
         sponsorBlockPrivacyPreference.setOnPreferenceClickListener((Preference p) -> {
