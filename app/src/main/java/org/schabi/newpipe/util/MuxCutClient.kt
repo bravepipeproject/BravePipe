@@ -67,10 +67,10 @@ class MuxCutClient(
     }
 
     private val client = OkHttpClient.Builder()
-        .connectTimeout(90, TimeUnit.SECONDS)
-        .readTimeout(90, TimeUnit.SECONDS)
+        .connectTimeout(30, TimeUnit.SECONDS)
+        .readTimeout(180, TimeUnit.SECONDS)
         .writeTimeout(30, TimeUnit.SECONDS)
-        .callTimeout(120, TimeUnit.SECONDS)
+        .callTimeout(240, TimeUnit.SECONDS)
         .build()
 
     private val tag = "MuxCutClient"
@@ -234,7 +234,9 @@ class MuxCutClient(
                             }
                         }
 
-                        return null
+                        throw IOException(
+                            "$label failed: HTTP ${response.code}"
+                        )
                     }
                 } catch (exception: IOException) {
                     Log.w(
@@ -249,7 +251,7 @@ class MuxCutClient(
             }
 
             Log.w(tag, "$label failed after $maxAttempts attempts")
-            return null
+            throw IOException("$label failed after $maxAttempts attempts")
         } finally {
             waitTimer.cancel()
         }

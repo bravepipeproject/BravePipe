@@ -82,7 +82,7 @@ public final class SponsorBlockUtils {
             }
             return segments.toArray(new VideoSegment[0]);
         } catch (final Exception e) {
-            return new VideoSegment[0];
+            return null;
         }
     }
 

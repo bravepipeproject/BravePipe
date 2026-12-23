@@ -922,6 +922,7 @@
     <string name="segment_fetching_with_dots">%1$s%2$s</string>
     <string name="segment_cut_with_reason">%1$s\n%2$s</string>
     <string name="sponsorblock_found_segments">SponsorBlock found %1$d segments</string>
+    <string name="muxcut_service_starting">MuxCut service is starting. Try again shortly.</string>
     <string name="muxcut_found_segments">MuxCut found %1$d segments</string>
     <string name="muxcut_zero_segments">0 segments</string>
     <string name="muxcut_fetching_segments">Fetching MuxCut entry</string>
