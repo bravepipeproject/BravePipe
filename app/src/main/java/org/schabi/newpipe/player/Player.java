@@ -661,6 +661,13 @@ public final class Player implements PlaybackListener, Listener {
                 .build(),
             true);
 
+        // Prefer the app's language for embedded multi-language audio tracks.
+        trackSelector.setParameters(trackSelector.buildUponParameters()
+                .setPreferredAudioLanguage(
+                        org.schabi.newpipe.util.Localization
+                                .getPreferredLocale(context)
+                                .getISO3Language()));
+
         audioReactor = new AudioReactor(context, simpleExoPlayer);
 
         registerBroadcastReceiver();

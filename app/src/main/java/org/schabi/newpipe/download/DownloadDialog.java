@@ -1,5 +1,7 @@
 package org.schabi.newpipe.download;
 
+import java.util.stream.Collectors;
+
 import static org.schabi.newpipe.extractor.stream.DeliveryMethod.PROGRESSIVE_HTTP;
 import static org.schabi.newpipe.util.ListHelper.getStreamsOfSpecifiedDelivery;
 
@@ -265,7 +267,8 @@ public class DownloadDialog extends BraveDownloadDialog
                 continue;
             }
             final AudioStream audioStream = SecondaryStreamHelper.getAudioStreamFor(
-                    context, audioStreams.getStreamsList(), videoStreams.get(i));
+                    context, getPreferredAudioStreams(audioStreams.getStreamsList()),
+                    videoStreams.get(i));
 
             if (audioStream != null) {
                 secondaryStreams.append(i, new SecondaryStreamHelper<>(audioStreams, audioStream));
@@ -282,6 +285,24 @@ public class DownloadDialog extends BraveDownloadDialog
 
         this.videoStreamsAdapter = new StreamItemAdapter<>(wrappedVideoStreams, secondaryStreams);
         this.audioStreamsAdapter = new StreamItemAdapter<>(audioStreams);
+    }
+
+    private List<AudioStream> getPreferredAudioStreams(final List<AudioStream> streams) {
+        final Context ctx = context != null ? context : getContext();
+        if (ctx == null) {
+            return streams;
+        }
+
+        final String language =
+                org.schabi.newpipe.util.Localization
+                        .getPreferredLocale(ctx)
+                        .getISO3Language();
+        final List<AudioStream> matches = streams.stream()
+                .filter(stream -> stream.getAudioLocale() != null
+                        && language.equals(stream.getAudioLocale().getISO3Language()))
+                .collect(Collectors.toList());
+
+        return matches.isEmpty() ? streams : matches;
     }
 
     @Override

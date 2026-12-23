@@ -145,10 +145,7 @@ object ListHelper {
         context: Context,
         audioStreams: List<AudioStream>
     ): Int {
-        return getAudioIndexByHighestRank(
-            audioStreams,
-            getAudioTrackComparator(context).thenComparing(getAudioFormatComparator(context))
-        )
+        return AudioStreamSelector.getDefaultAudioFormat(context, audioStreams)
     }
 
     @JvmStatic
