@@ -6,6 +6,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.commit
 import org.schabi.newpipe.R
 import org.schabi.newpipe.databinding.ActivityBraveTipBinding
+import org.schabi.newpipe.util.ServiceHelper
 import org.schabi.newpipe.util.ThemeHelper
 
 /**
@@ -15,7 +16,7 @@ class BraveTipActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        ThemeHelper.setTheme(this)
+        ThemeHelper.setTheme(this, ServiceHelper.getSelectedServiceId(this))
         title = getString(R.string.brave_tip_title)
 
         val tipActivityBinding = ActivityBraveTipBinding.inflate(layoutInflater)
