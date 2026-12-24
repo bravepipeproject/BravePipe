@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sponsor_block">SponsorBlock</string>
     <string name="sponsor_block_home_page_title">Fur website-ka</string>
     <string name="sponsor_block_home_page_summary">Booqo website-ka rasmiga ah ee SponsorBlock.</string>
     <string name="sponsor_block_enable_title">Ka bood Xaysisiistayaasha</string>
@@ -13,9 +12,6 @@
     <string name="sponsor_block_privacy_summary">Fur Siyaasada Sirdhawrka SponsorBlock.</string>
     <string name="sponsor_block_api_url_help_text">Kani waa tixraaca la isticmaali doono markuu app-ku u baahanyahay inuu ogaado qaybaha muuqaalka ee uu ka boodayo.\n\nWaxaad ku fadhiisin kartaa tixraaca rasmiga ah ee SponsorBlock adoo ku dhufanaya istikhyaarka hoose ee \'Isticmaal ka rasmiga ah\', inkastoo lagugula talinayo inaad akhrido Siyaasada Sir-dhawrka SponsorBlock.</string>
     <string name="sponsor_block_privacy_policy_text">Siyaasada Sirdhawrka SponsorBlock</string>
-    <string name="sponsor_block_homepage_url">https://sponsor.ajay.app/</string>
-    <string name="sponsor_block_default_api_url">https://sponsor.ajay.app/api/</string>
-    <string name="sponsor_block_privacy_policy_url">https://gist.github.com/ajayyy/aa9f8ded2b573d4f73a3ffa0ef74f796</string>
     <string name="sponsor_block_skip_sponsor_toast">Waxaa laga booday xayisiiste</string>
     <string name="sponsor_block_skip_intro_toast">Waxaa laga booday kala-badhe/hordhac</string>
     <string name="sponsor_block_skip_outro_toast">Waxaa laga booday qaybaha dhamaadka/xusid</string>

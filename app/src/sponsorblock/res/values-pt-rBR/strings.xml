@@ -23,7 +23,6 @@
     <string name="settings_category_sponsor_block_category_filler_summary">Cenas tangenciais inseridas apenas por enrolação ou humor que não são necessárias para compreender o tópico principal do vídeo.</string>
     <string name="settings_category_sponsor_block_category_preview_title">Pré-visualização/Recapitulação</string>
     <string name="settings_category_sponsor_block_category_preview_summary">Recapitulação rápida de episódios anteriores, ou uma prévia do que está chegando mais tarde no vídeo atual. Destinado a clipes editados juntos, não é para resumos falados.</string>
-    <string name="sponsor_block">SponsorBlock</string>
     <string name="sponsor_block_home_page_title">Visitar site</string>
     <string name="sponsor_block_home_page_summary">Visite o site oficial do SponsorBlock.</string>
     <string name="sponsor_block_enable_title">Pular patrocinadores</string>
@@ -36,9 +35,6 @@
     <string name="sponsor_block_privacy_summary">Veja a política de privacidade do SponsorBlock.</string>
     <string name="sponsor_block_api_url_help_text">Este é o URL que será consultado quando o aplicativo precisar saber quais partes de um vídeo devem ser ignoradas.\n\nVocê pode definir o URL oficial clicando na opção \'Usar oficial\' abaixo, embora seja altamente recomendável que você veja a política de privacidade do SponsorBlock antes de usá-lo.</string>
     <string name="sponsor_block_privacy_policy_text">Política de privacidade do SponsorBlock</string>
-    <string name="sponsor_block_homepage_url">https://sponsor.ajay.app/</string>
-    <string name="sponsor_block_default_api_url">https://sponsor.ajay.app/api/</string>
-    <string name="sponsor_block_privacy_policy_url">https://gist.github.com/ajayyy/aa9f8ded2b573d4f73a3ffa0ef74f796</string>
     <string name="sponsor_block_skip_sponsor_toast">Patrocinador ignorado</string>
     <string name="sponsor_block_skip_intro_toast">Intervalo/Introdução ignorado</string>
     <string name="sponsor_block_skip_outro_toast">Finalização/Créditos ignorado</string>

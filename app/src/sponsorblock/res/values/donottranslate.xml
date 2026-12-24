@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sponsor_block_default_api_url" translatable="false">https://sponsor.ajay.app/api/</string>
+    <string name="sponsor_block_homepage_url" translatable="false">https://sponsor.ajay.app/</string>
+    <string name="sponsor_block_privacy_policy_url" translatable="false">https://gist.github.com/ajayyy/aa9f8ded2b573d4f73a3ffa0ef74f796</string>
+    <string name="sponsor_block" translatable="false">SponsorBlock</string>
 </resources>

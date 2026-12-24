@@ -19,7 +19,6 @@
     <string name="settings_category_sponsor_block_category_non_music_title">Música: Sección sin musica</string>
     <string name="settings_category_sponsor_block_category_non_music_summary">Sólo para el uso en vídeos musicales. Esto incluye introducciones u outros en videos musicales.</string>
     <!-- SponsorBlock -->
-    <string name="sponsor_block">SponsorBlock</string>
     <string name="sponsor_block_home_page_title">Ver Sitio Web</string>
     <string name="sponsor_block_home_page_summary">Ver sitio web oficial de SponsorBlock.</string>
     <string name="sponsor_block_enable_title">Saltar Sponsors</string>
@@ -32,9 +31,6 @@
     <string name="sponsor_block_privacy_summary">Ver la política de privacidad de SponsorBlock</string>
     <string name="sponsor_block_api_url_help_text">Esta es la URL que se consultará cuando la aplicación necesite saber qué partes de un vídeo debe omitir.\n\nPuedes establecer la URL oficial haciendo clic en la opción "Usar oficial" que aparece a continuación, aunque es muy recomendable que veas la política de privacidad de SponsorBlock antes de hacerlo.</string>
     <string name="sponsor_block_privacy_policy_text">Política de Privacidad de SponsorBlock</string>
-    <string name="sponsor_block_homepage_url">https://sponsor.ajay.app/</string>
-    <string name="sponsor_block_default_api_url">https://sponsor.ajay.app/api/</string>
-    <string name="sponsor_block_privacy_policy_url">https://gist.github.com/ajayyy/aa9f8ded2b573d4f73a3ffa0ef74f796</string>
     <string name="sponsor_block_skip_sponsor_toast">Sponsor Omitido</string>
     <string name="sponsor_block_skip_intro_toast">Intermisión/Introducción Omitida</string>
     <string name="sponsor_block_skip_outro_toast">Tarjetas/Créditos Omitidos</string>

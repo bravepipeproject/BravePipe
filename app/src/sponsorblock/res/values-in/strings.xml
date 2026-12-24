@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- SponsorBlock -->
-    <string name="sponsor_block">SponsorBlock</string>
     <string name="sponsor_block_home_page_title">Lihat Situs web</string>
     <string name="sponsor_block_home_page_summary">Lihat situs web Sponsorblock resmi.</string>
     <string name="sponsor_block_enable_title">Lewati Sponsor</string>
@@ -14,9 +13,6 @@
     <string name="sponsor_block_privacy_summary">Lihat Kebijakan Privasi Sponsorblock.</string>
     <string name="sponsor_block_api_url_help_text">Ini adalah URL yang akan ditanya ketika aplikasi perlu mengetahui bagian video mana yang akan dilewati.\n\nAnda dapat mengatur URL resmi dengan mengklik opsi \'Gunakan Resmi\' di bawah ini, meskipun sangat disarankan Anda melihat kebijakan privasi SponsorBlock sebelum Anda melakukannya.</string>
     <string name="sponsor_block_privacy_policy_text">Kebijakan Privasi SponsorBlock</string>
-    <string name="sponsor_block_homepage_url">https://sponsor.ajay.app/</string>
-    <string name="sponsor_block_default_api_url">https://sponsor.ajay.app/api/</string>
-    <string name="sponsor_block_privacy_policy_url">https://gist.github.com/ajayyy/aa9f8ded2b573d4f73a3ffa0ef74f796</string>
     <string name="sponsor_block_skip_sponsor_toast">Sponsor dilewati</string>
     <string name="sponsor_block_skip_intro_toast">Istirahat/intro Dilewati</string>
     <string name="sponsor_block_skip_outro_toast">Kartu akhir/kredit Dilewati</string>

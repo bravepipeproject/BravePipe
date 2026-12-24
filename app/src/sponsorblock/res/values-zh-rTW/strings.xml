@@ -19,10 +19,8 @@
     <string name="settings_category_sponsor_block_category_self_promo_summary">類似「贊助商廣告」，但是非付費或自我推廣。這包括有關商品、捐贈或與他人合作的資訊。</string>
     <string name="settings_category_sponsor_block_category_non_music_title">音樂：非音樂部分</string>
     <string name="settings_category_sponsor_block_category_non_music_summary">僅用於音樂影片。這包括音樂影片中的開頭或結尾</string>
-    <string name="no">否</string>
     <string name="later">稍後</string>
     <string name="invalid_color_toast">不正確的 HEX 顏色</string>
-    <string name="sponsor_block">SponsorBlock</string>
     <string name="sponsor_block_home_page_title">查看網站</string>
     <string name="sponsor_block_home_page_summary">查看 SponsorBlock 的官方網站。</string>
     <string name="sponsor_block_enable_title">跳過贊助</string>
