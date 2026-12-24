@@ -112,10 +112,10 @@ configure<ApplicationExtension> {
         // the amount of trailing zeros depends on the amount of digits the
         // defaultConfig.versionCode has -> we just prepend our increasing
         // versionCode before those zeros.
-        val braveVersionCode = 580000
+        val braveVersionCode = 600000
         // -> our versionName will be added as suffix to defaultConfig.versionName
         // We use major.minor.patch
-        val braveVersionName = "2.8.2"
+        val braveVersionName = "2.8.4"
 
         create("sponsorblock") { // only for strings of sponsorblock stuff
             dimension = "default"
@@ -448,7 +448,7 @@ val okHttpVersion: String = libs.versions.okhttp.get()
 // for JavaNetCookieJar see https://github.com/bravepipeproject/BravePipeExtractor/issues/123
 project.dependencies.implementation("com.squareup.okhttp3:okhttp-urlconnection:$okHttpVersion")
 // for hls support on rumble
-project.dependencies.implementation("com.github.evermind-zz:hlsdownloader:1.1.0")
+project.dependencies.implementation("com.github.evermind-zz:hlsdownloader:2.0.0")
 project.dependencies.implementation("com.github.evermind-zz:slimhls-converter:1.0.0")
 // apk upgrade dialog/downloader
 project.dependencies.implementation("com.github.evermind-zz.AppUpdater:app-dialog:1.2.0-1.2.0")
@@ -456,7 +456,7 @@ project.dependencies.implementation("com.github.evermind-zz.AppUpdater:app-updat
 // the eventbus
 project.dependencies.implementation("org.greenrobot:eventbus:3.3.1")
 // the BravePipeExtractor
-project.dependencies.implementation("com.github.bravepipeproject:extractor:v0.26.3-2.3.6")
+project.dependencies.implementation("com.github.bravepipeproject:extractor:v0.27.2-2.3.8")
 // the LogcatToolkit
 project.dependencies.implementation("com.github.evermind-zz:logcat-toolkit:1.0.0")
 // cf challenge helper
