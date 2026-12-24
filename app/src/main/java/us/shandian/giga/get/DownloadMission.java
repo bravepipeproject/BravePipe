@@ -33,6 +33,7 @@ import us.shandian.giga.util.Utility;
 import static org.schabi.newpipe.BuildConfig.DEBUG;
 
 public class DownloadMission extends Mission {
+    public boolean sponsorCutFailed;
     private static final long serialVersionUID = 6L;// last bump: 07 october 2019
 
     static final int BUFFER_SIZE = 64 * 1024;
@@ -51,12 +52,29 @@ public class DownloadMission extends Mission {
     public static final int ERROR_POSTPROCESSING = 1007;
     public static final int ERROR_POSTPROCESSING_STOPPED = 1008;
     public static final int ERROR_POSTPROCESSING_HOLD = 1009;
+    public static final int ERROR_SPONSORCUT_INCOMPATIBLE = 1100;
+    public static final int ERROR_SPONSORCUT_FFMPEG = 1101;
+    public static final int ERROR_SPONSORCUT_VALIDATION = 1102;
+    public static final int ERROR_SPONSORCUT_CANCELLED = 1103;
+    public static final int ERROR_SPONSORCUT_UNSUPPORTED_TARGET = 1104;
+    public static final int ERROR_SPONSORCUT_RESTORE = 1105;
+    public static final int ERROR_SPONSORCUT_DELEGATE = 1106;
+    public static final int ERROR_SPONSORCUT_SYMLINK = 1107;
+
     public static final int ERROR_INSUFFICIENT_STORAGE = 1010;
     public static final int ERROR_PROGRESS_LOST = 1011;
     public static final int ERROR_TIMEOUT = 1012;
     public static final int ERROR_RESOURCE_GONE = 1013;
     public static final int ERROR_HTTP_NO_CONTENT = 204;
     static final int ERROR_HTTP_FORBIDDEN = 403;
+
+    // BravePipe addition: YouTube signed download URLs can expire mid-transfer
+    // and return HTTP 401 Unauthorized. PipePipe handles 401 alongside 403 so
+    // DownloadRunnable can refresh the URL and resume instead of treating the
+    // response as fatal. Without this, large downloads can stop partway and a
+    // later resume may write at a stale offset, producing corrupt MP4s with
+    // invalid H.264 NAL units or an unplayable tail.
+    static final int ERROR_HTTP_AUTH = 401;
     static final int ERROR_HTTP_METHOD_NOT_ALLOWED = 405;
 
     /**
@@ -822,18 +840,25 @@ public class DownloadMission extends Mission {
         //      the user is spamming start/pause buttons
         //      start() method called quickly after pause()
 
-        for (Thread thread : threads) {
-            if (!thread.isAlive() || thread == Thread.currentThread()) continue;
-            thread.interrupt();
+        if (threads != null) {
+            for (Thread thread : threads) {
+                if (thread == null || !thread.isAlive()
+                        || thread == Thread.currentThread()) {
+                    continue;
+                }
+                thread.interrupt();
+            }
         }
 
         try {
-            for (Thread thread : threads) {
-                if (!thread.isAlive()) continue;
-                if (DEBUG) {
-                    Log.w(TAG, "thread alive: " + thread.getName());
+            if (threads != null) {
+                for (Thread thread : threads) {
+                    if (thread == null || !thread.isAlive()) continue;
+                    if (DEBUG) {
+                        Log.w(TAG, "thread alive: " + thread.getName());
+                    }
+                    if (millis > 0) thread.join(millis);
                 }
-                if (millis > 0) thread.join(millis);
             }
         } catch (InterruptedException e) {
             throw new RuntimeException("A download thread is still running", e);

@@ -31,12 +31,16 @@ public abstract class Postprocessing implements Serializable {
     public transient static final String ALGORITHM_M4A_NO_DASH = "mp4D-m4a";
     public transient static final String ALGORITHM_OGG_FROM_WEBM_DEMUXER = "webm-ogg-d";
     public transient static final String ALGORITHM_BRAVE_HLS_REMUXER = "hls-ts-mp4";
+    public transient static final String ALGORITHM_SPONSOR_CUT = "sponsorcut";
 
     public static Postprocessing getAlgorithm(@NonNull String algorithmName, String[] args,
                                               StreamInfo streamInfo) {
         Postprocessing instance;
 
         switch (algorithmName) {
+            case ALGORITHM_SPONSOR_CUT:
+                instance = new SponsorCutPostprocessing(args);
+                break;
             case ALGORITHM_TTML_CONVERTER:
                 instance = new TtmlConverter();
                 break;

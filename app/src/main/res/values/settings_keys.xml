@@ -1558,4 +1558,8 @@
         <item>@string/image_quality_medium_key</item>
         <item>@string/image_quality_high_key</item>
     </string-array>
+
+    <!-- MuxCut -->
+    <string name="muxcut_api_url_key" translatable="false">muxcut_api_url</string>
+    <string name="muxcut_website_key" translatable="false">muxcut_website</string>
 </resources>

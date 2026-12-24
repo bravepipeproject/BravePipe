@@ -445,7 +445,10 @@ public class DownloadManagerService extends BraveDownloadManagerService {
 
         handleConnectivityState(true);// first check the actual network status
 
-        if (Postprocessing.ALGORITHM_BRAVE_HLS_REMUXER.equals(psName)) {
+        if (Postprocessing.ALGORITHM_BRAVE_HLS_REMUXER.equals(psName)
+                || (ps instanceof us.shandian.giga.postprocessing.SponsorCutPostprocessing
+                && ((us.shandian.giga.postprocessing.SponsorCutPostprocessing) ps)
+                .hasHlsDelegate())) {
             braveLaunchHlsPreProcessor(mission, mManager);
             return;
         }

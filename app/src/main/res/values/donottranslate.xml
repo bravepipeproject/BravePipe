@@ -27,4 +27,10 @@
     <string name="preferred_open_action_share_menu_title">@string/app_name</string>
     <string name="leakcanary">LeakCanary</string>
     <string name="caption_file_name">%1$s-%2$s</string>
+    <string name="sponsor_block_default_api_url" translatable="false">https://sponsor.ajay.app/api/</string>
+
+    <string name="muxcut_default_api_url" translatable="false">https://megacut-web.onrender.com/api/</string>
+    <string name="muxcut_website_url" translatable="false">https://megacut-web.onrender.com/</string>
+    <string name="sponsor_cut_accurate_cutting_key" translatable="false">sponsor_cut_accurate_cutting</string>
+    <string name="sponsor_cut_fdroid_url" translatable="false">https://f-droid.org/en/packages/com.sponsorcut/</string>
 </resources>
